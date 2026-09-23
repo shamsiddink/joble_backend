@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\CompanyRole;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+
+class User extends Authenticatable
+{
+    use HasApiTokens, Notifiable, SoftDeletes;
+
+    protected $fillable = ['email', 'phone', 'password', 'full_name', 'locale'];
+
+    protected $hidden = ['password', 'remember_token'];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
+            'password' => 'hashed',
+            'is_admin' => 'boolean',
+            'is_blocked' => 'boolean',
+        ];
+    }
+
+    protected function email(): Attribute
+    {
+        return Attribute::set(fn (string $value) => mb_strtolower(trim($value)));
+    }
+
+    public function candidateProfile(): HasOne
+    {
+        return $this->hasOne(CandidateProfile::class);
+    }
+
+    public function companies(): BelongsToMany
+    {
+        return $this->belongsToMany(Company::class, 'company_members')->withPivot('role', 'created_at');
+    }
+
+    public function bookmarkedOffers(): BelongsToMany
+    {
+        return $this->belongsToMany(Offer::class, 'bookmarks')->withPivot('created_at');
+    }
+
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class);
+    }
+
+    public function savedSearches(): HasMany
+    {
+        return $this->hasMany(SavedSearch::class);
+    }
+
+    public function skills(): BelongsToMany
+    {
+        return $this->belongsToMany(Skill::class, 'candidate_skills')->withPivot('level');
+    }
+
+    /** Роль пользователя в компании или null, если он не участник. */
+    public function roleIn(Company|int $company): ?CompanyRole
+    {
+        $companyId = $company instanceof Company ? $company->id : $company;
+        $role = $this->companies()->where('companies.id', $companyId)->value('company_members.role');
+
+        return $role ? CompanyRole::from($role) : null;
+    }
+
+    public function isMemberOf(Company|int $company): bool
+    {
+        return $this->roleIn($company) !== null;
+    }
+
+    public function canManage(Company|int $company): bool
+    {
+        return in_array($this->roleIn($company), [CompanyRole::Owner, CompanyRole::Admin], true);
+    }
+}
