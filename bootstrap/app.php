@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\SetLocaleFromHeader;
 use Illuminate\Foundation\Application;
@@ -18,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(prepend: [SetLocaleFromHeader::class]);
-        $middleware->alias(['admin' => EnsureUserIsAdmin::class, 'active' => EnsureUserIsActive::class]);
+        $middleware->alias(['admin' => EnsureUserIsAdmin::class, 'active' => EnsureUserIsActive::class, 'tenant' => ResolveTenant::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Всё под /api отдаём только в JSON (включая 404, 401, 403, 422)

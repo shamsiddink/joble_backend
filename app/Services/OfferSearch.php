@@ -221,12 +221,18 @@ class OfferSearch
                 ])->all();
         }
 
-        return $base
+        // У вакансии может быть несколько адресов — на карте нужна одна метка,
+        // поэтому DISTINCT ON оставляет основную локацию каждой вакансии
+        $points = $base
             ->join('companies as mc', 'mc.id', '=', 'offers.company_id')
             ->join('categories as mcat', 'mcat.id', '=', 'offers.category_id')
-            ->select('offers.public_id', 'offers.title', 'mc.name as company', 'mcat.slug as category',
-                'mol.lat', 'mol.lng', 'offers.salary_min_uzs', 'offers.salary_max_uzs')
-            ->orderByDesc('offers.published_at')
+            ->selectRaw('DISTINCT ON (offers.id) offers.id, offers.public_id, offers.title, mc.name as company, '.
+                'mcat.slug as category, mol.lat, mol.lng, offers.salary_min_uzs, offers.salary_max_uzs, offers.published_at')
+            ->orderByRaw('offers.id, mol.is_primary DESC, mol.id');
+
+        return DB::query()
+            ->fromSub($points, 'p')
+            ->orderByDesc('p.published_at')
             ->limit($limit)
             ->get()
             ->map(fn ($r) => [

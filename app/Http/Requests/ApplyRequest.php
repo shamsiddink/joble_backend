@@ -17,7 +17,9 @@ class ApplyRequest extends FormRequest
     public function rules(): array
     {
         $guest = $this->user('sanctum') === null;
-        $cvRequired = $guest || $this->user('sanctum')?->candidateProfile?->cv_file_id === null;
+        // Файл не нужен, если выбрано резюме или оно уже есть в профиле
+        $cvRequired = ! $this->filled('resume_id') && ! $this->hasAny(['resume_id'])
+            && ($guest || $this->user('sanctum')?->candidateProfile?->cv_file_id === null);
 
         return [
             'full_name' => [$guest ? 'required' : 'nullable', 'string', 'max:150'],
@@ -26,6 +28,7 @@ class ApplyRequest extends FormRequest
             'cover_letter' => ['nullable', 'string', 'max:5000'],
             'expected_salary' => ['nullable', 'numeric', 'min:0'],
             'expected_currency' => ['nullable', 'string', 'exists:currencies,code'],
+            'resume_id' => ['nullable', 'uuid', 'exists:resumes,public_id'],
             'cv' => [$cvRequired ? 'required' : 'nullable', 'file',
                 'mimes:'.implode(',', config('jobflow.cv_mimes')), 'max:'.config('jobflow.cv_max_kb')],
         ];

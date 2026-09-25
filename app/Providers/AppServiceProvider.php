@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Services\CurrencyConverter;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -14,6 +15,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Один набор курсов на запрос
         $this->app->scoped(CurrencyConverter::class);
+        $this->app->scoped(TenantContext::class);
     }
 
     public function boot(): void

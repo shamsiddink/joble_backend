@@ -68,6 +68,10 @@ class OfferWriter
         $attrs = Arr::only($data, [
             'title', 'description', 'experience_level', 'work_mode', 'work_type',
             'apply_method', 'apply_url', 'apply_email',
+            // Подробности вакансии
+            'responsibilities', 'requirements', 'nice_to_have', 'benefits', 'languages', 'interview_steps',
+            'work_schedule', 'hours_per_week', 'probation_months', 'vacancies_count', 'team_size',
+            'education_level', 'travel_required', 'accepts_students', 'accepts_disabled',
         ]);
 
         if (isset($data['category'])) {

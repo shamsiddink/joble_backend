@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Application extends Model
 {
     protected $fillable = [
-        'offer_id', 'user_id', 'full_name', 'email', 'phone', 'cv_file_id', 'cover_letter',
+        'offer_id', 'user_id', 'full_name', 'email', 'phone', 'cv_file_id', 'resume_id', 'cover_letter',
         'expected_salary', 'expected_currency', 'status',
     ];
 
@@ -35,6 +35,11 @@ class Application extends Model
     public function cv(): BelongsTo
     {
         return $this->belongsTo(StoredFile::class, 'cv_file_id');
+    }
+
+    public function resume(): BelongsTo
+    {
+        return $this->belongsTo(Resume::class);
     }
 
     public function events(): HasMany

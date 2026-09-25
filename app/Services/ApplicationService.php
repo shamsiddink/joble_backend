@@ -6,6 +6,7 @@ use App\Enums\ApplicationStatus;
 use App\Enums\ApplyMethod;
 use App\Models\Application;
 use App\Models\Offer;
+use App\Models\Resume;
 use App\Models\User;
 use App\Notifications\ApplicationStatusChanged;
 use App\Notifications\NewApplicationReceived;
@@ -40,9 +41,13 @@ class ApplicationService
         }
 
         $application = DB::transaction(function () use ($offer, $user, $data, $cv, $email) {
+            // Приоритет: загруженный файл → выбранное резюме → резюме из профиля
+            $resume = isset($data['resume_id'])
+                ? Resume::where('public_id', $data['resume_id'])->first()
+                : null;
             $cvFileId = $cv
                 ? $this->files->store($cv, $user, 'cv')->id
-                : $user?->candidateProfile?->cv_file_id;
+                : ($resume?->cv_file_id ?? $user?->candidateProfile?->cv_file_id);
 
             $application = $offer->applications()->create([
                 'user_id' => $user?->id,
@@ -50,6 +55,7 @@ class ApplicationService
                 'email' => $email,
                 'phone' => $data['phone'] ?? $user?->phone,
                 'cv_file_id' => $cvFileId,
+                'resume_id' => $resume?->id,
                 'cover_letter' => $data['cover_letter'] ?? null,
                 'expected_salary' => $data['expected_salary'] ?? null,
                 'expected_currency' => isset($data['expected_salary']) ? strtoupper($data['expected_currency'] ?? 'UZS') : null,

@@ -125,6 +125,7 @@ class OfferPaths
             new OA\Property(property: 'cover_letter', type: 'string'),
             new OA\Property(property: 'expected_salary', type: 'number', example: 2500),
             new OA\Property(property: 'expected_currency', type: 'string', enum: ['UZS', 'USD', 'EUR']),
+            new OA\Property(property: 'resume_id', type: 'string', format: 'uuid', description: 'Откликнуться готовым резюме вместо файла'),
             new OA\Property(property: 'cv', type: 'string', format: 'binary', description: 'pdf, doc, docx до 5 МБ'),
         ]))),
         parameters: [new OA\Parameter(ref: '#/components/parameters/OfferId')],

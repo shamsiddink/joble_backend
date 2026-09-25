@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\ApplyMethod;
 use App\Enums\ExperienceLevel;
+use App\Enums\LanguageLevel;
 use App\Enums\SalaryPeriod;
 use App\Enums\WorkMode;
 use App\Enums\WorkType;
@@ -58,6 +59,27 @@ class OfferRequest extends FormRequest
             'locations.*.address' => ['nullable', 'string', 'max:255'],
             'locations.*.lat' => ['nullable', 'numeric', 'between:37,46', 'required_with:locations.*.lng'],
             'locations.*.lng' => ['nullable', 'numeric', 'between:55,74', 'required_with:locations.*.lat'],
+
+            // Подробности вакансии
+            'responsibilities' => ['sometimes', 'nullable', 'string', 'max:5000'],
+            'requirements' => ['sometimes', 'nullable', 'string', 'max:5000'],
+            'nice_to_have' => ['sometimes', 'nullable', 'string', 'max:3000'],
+            'benefits' => ['sometimes', 'array', 'max:20'],
+            'benefits.*' => ['string', 'max:60'],
+            'languages' => ['sometimes', 'array', 'max:5'],
+            'languages.*.code' => ['required', 'string', 'min:2', 'max:5', 'distinct'],
+            'languages.*.level' => ['required', Rule::enum(LanguageLevel::class)],
+            'interview_steps' => ['sometimes', 'array', 'max:8'],
+            'interview_steps.*' => ['string', 'max:120'],
+            'work_schedule' => ['sometimes', 'nullable', 'in:5/2,2/2,6/1,flexible,shift'],
+            'hours_per_week' => ['sometimes', 'nullable', 'integer', 'between:1,80'],
+            'probation_months' => ['sometimes', 'nullable', 'integer', 'between:0,12'],
+            'vacancies_count' => ['sometimes', 'integer', 'between:1,999'],
+            'team_size' => ['sometimes', 'nullable', 'integer', 'between:1,10000'],
+            'education_level' => ['sometimes', 'nullable', 'in:none,secondary,vocational,bachelor,master,phd'],
+            'travel_required' => ['sometimes', 'nullable', 'in:never,sometimes,often'],
+            'accepts_students' => ['sometimes', 'boolean'],
+            'accepts_disabled' => ['sometimes', 'boolean'],
 
             'skills' => ['sometimes', 'array', 'max:15'],
             'skills.*.slug' => ['required', 'string', 'distinct', 'exists:skills,slug'],

@@ -13,6 +13,7 @@ use App\Models\Company;
 use App\Models\Offer;
 use App\Services\AuditLogger;
 use App\Services\OfferWriter;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -35,10 +36,13 @@ class OfferController extends Controller
             'status' => ['nullable', Rule::enum(OfferStatus::class)],
             'q' => ['nullable', 'string', 'max:100'],
         ]);
-        $companyIds = $request->user()->companies()->pluck('companies.id');
+        // В рабочем пространстве видны все его вакансии (глобальный скоуп тенанта),
+        // без пространства — только вакансии компаний, где пользователь состоит
+        $tenant = app(TenantContext::class);
 
         $page = Offer::query()
-            ->whereIn('company_id', $companyIds)
+            ->unless($tenant->has(), fn ($query) => $query
+                ->whereIn('company_id', $request->user()->companies()->pluck('companies.id')))
             ->when($request->query('company_id'), fn ($q, $id) => $q->where('company_id', $id))
             ->when($request->query('status'), fn ($q, $status) => $q->where('status', $status))
             ->when($request->query('q'), fn ($q, $text) => $q->where('title', 'ILIKE', '%'.addcslashes($text, '%_\\').'%'))

@@ -29,6 +29,10 @@ class OfferFilterRequest extends FormRequest
         if ($this->has('currency')) {
             $merge['currency'] = strtoupper((string) $this->query('currency'));
         }
+        // ?with_salary=true приходит строкой: правило boolean её не принимает
+        if ($this->has('with_salary')) {
+            $merge['with_salary'] = filter_var($this->query('with_salary'), FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) ?? $this->query('with_salary');
+        }
         $this->merge($merge);
     }
 

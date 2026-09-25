@@ -23,7 +23,8 @@ class OrderController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $page = Order::query()
-            ->whereIn('company_id', $request->user()->companies()->pluck('companies.id'))
+            ->unless(app(\App\Support\Tenancy\TenantContext::class)->has(), fn ($query) => $query
+                ->whereIn('company_id', $request->user()->companies()->pluck('companies.id')))
             ->with(['plan', 'offer'])
             ->latest()
             ->paginate($request->integer('per_page', config('jobflow.per_page')));

@@ -91,7 +91,8 @@ class DemoSeeder extends Seeder
             return;
         }
 
-        $companyIds = $this->companies($employer->id);
+        $tenantIds = $this->tenants($employer->id);
+        $companyIds = $this->companies($employer->id, $tenantIds);
         $this->offers($companyIds, $employer->id);
 
         $this->command?->info('Recalculating salaries and search index...');
@@ -100,14 +101,41 @@ class DemoSeeder extends Seeder
         $indexer->refreshCounters();
 
         $this->candidate($candidate->id);
+        $this->resume($candidate->id);
+    }
+
+    /**
+     * Два рабочих пространства: у работодателя своё, остальные компании — в общем.
+     *
+     * @return list<int>
+     */
+    private function tenants(int $employerId): array
+    {
+        $ids = [];
+        foreach ([['amudarya-group', 'Amudarya Group'], ['silk-road-talents', 'Silk Road Talents']] as [$slug, $name]) {
+            $ids[] = DB::table('tenants')->insertGetId([
+                'slug' => $slug, 'name' => $name, 'status' => 'active',
+                'settings' => json_encode(['locale' => 'ru']),
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
+        DB::table('tenant_members')->insert([
+            ['tenant_id' => $ids[0], 'user_id' => $employerId, 'role' => 'owner'],
+            ['tenant_id' => $ids[1], 'user_id' => $employerId, 'role' => 'recruiter'],
+        ]);
+
+        return $ids;
     }
 
     /** @return list<int> */
-    private function companies(int $employerId): array
+    private function companies(int $employerId, array $tenantIds): array
     {
         $ids = [];
         foreach (self::COMPANIES as $i => $name) {
             $ids[] = DB::table('companies')->insertGetId([
+                // Первые три компании — в пространстве работодателя, остальные во втором
+                'tenant_id' => $i < 3 ? $tenantIds[0] : $tenantIds[1],
                 'slug' => Str::slug($name),
                 'name' => $name,
                 'legal_name' => "\"{$name}\" MChJ",
@@ -130,6 +158,7 @@ class DemoSeeder extends Seeder
 
     private function offers(array $companyIds, int $employerId): void
     {
+        $tenantByCompany = DB::table('companies')->pluck('tenant_id', 'id');
         $categories = DB::table('categories')->pluck('id', 'slug');
         $skillsByCategory = DB::table('skills')->get()->groupBy('category_id');
         $types = DB::table('employment_types')->pluck('id', 'code');
@@ -155,8 +184,28 @@ class DemoSeeder extends Seeder
                 : trim((in_array($level, ['junior', 'senior', 'lead'], true) ? ucfirst($level).' ' : ($level === 'intern' ? 'Intern ' : '')).$role);
             $categorySkills = ($skillsByCategory[$categories[$category]] ?? collect())->shuffle()->take(mt_rand(2, 5));
 
+            $benefits = ['dms', 'courses', 'flexible_hours', 'equipment', 'lunch', 'sport'];
+            shuffle($benefits);
+
             $offers[] = [
                 'id' => $nextId,
+                'tenant_id' => $tenantByCompany[$companyId] ?? null,
+                // Подробности вакансии
+                'responsibilities' => "- Разработка и поддержка сервисов\n- Код-ревью\n- Участие в архитектурных решениях",
+                'requirements' => "- Опыт от ".($level === 'intern' ? '0' : ($level === 'junior' ? '1' : '3'))." лет\n- Уверенное знание стека\n- Умение писать тесты",
+                'nice_to_have' => $n % 3 === 0 ? '- Опыт в финтехе' : null,
+                'benefits' => json_encode(array_slice($benefits, 0, mt_rand(2, 4))),
+                'languages' => json_encode([['code' => 'en', 'level' => ['A2', 'B1', 'B2', 'C1'][mt_rand(0, 3)]]]),
+                'interview_steps' => json_encode(['HR screening', 'Tech interview', 'Final']),
+                'work_schedule' => ['5/2', 'flexible', '5/2'][mt_rand(0, 2)],
+                'hours_per_week' => $n % 17 === 0 ? 20 : 40,
+                'probation_months' => [0, 1, 3][mt_rand(0, 2)],
+                'vacancies_count' => mt_rand(1, 3),
+                'team_size' => mt_rand(3, 40),
+                'education_level' => ['none', 'bachelor', 'secondary'][mt_rand(0, 2)],
+                'travel_required' => ['never', 'never', 'sometimes'][mt_rand(0, 2)],
+                'accepts_students' => $level === 'intern',
+                'accepts_disabled' => $n % 5 === 0,
                 'public_id' => (string) Str::uuid7($publishedAt),
                 'slug' => Str::limit(Str::slug($title.' '.self::COMPANIES[array_search($companyId, $companyIds, true)]), 190, ''),
                 'company_id' => $companyId,
@@ -270,6 +319,62 @@ class DemoSeeder extends Seeder
             DB::table('application_events')->insert(['application_id' => $applicationId, 'actor_user_id' => $userId, 'to_status' => 'new']);
             DB::table('offers')->where('id', $offerId)->increment('applications_count');
         }
+    }
+
+    /** Демо-резюме кандидата: опыт, образование, языки и навыки. */
+    private function resume(int $userId): void
+    {
+        if (DB::table('resumes')->where('user_id', $userId)->exists()) {
+            return;
+        }
+
+        $resumeId = DB::table('resumes')->insertGetId([
+            'public_id' => (string) Str::uuid7(),
+            'user_id' => $userId,
+            'title' => 'Backend developer (PHP, Python)',
+            'category_id' => DB::table('categories')->where('slug', 'php')->value('id'),
+            'experience_level' => 'mid',
+            'city_id' => DB::table('cities')->where('slug', 'tashkent')->value('id'),
+            'relocation' => false,
+            'travel_ready' => 'sometimes',
+            'employment_types' => json_encode(['permanent', 'b2b']),
+            'work_modes' => json_encode(['remote', 'hybrid']),
+            'salary_expectation' => 2200,
+            'salary_currency' => 'USD',
+            'about' => 'Пишу backend на Laravel и Django, люблю чистые миграции и тесты.',
+            'contacts' => json_encode(['telegram' => '@jamshid', 'github' => 'https://github.com/example']),
+            'status' => 'published',
+            'visibility' => 'employers',
+            'published_at' => now(),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        DB::table('resume_experiences')->insert([
+            ['resume_id' => $resumeId, 'company' => 'Registan Labs', 'position' => 'Backend developer',
+                'city' => 'Tashkent', 'started_on' => '2022-03-01', 'finished_on' => null,
+                'description' => 'Сервисы приёма платежей, PostgreSQL, очереди.', 'sort' => 0],
+            ['resume_id' => $resumeId, 'company' => 'Khiva Code', 'position' => 'Junior developer',
+                'city' => 'Tashkent', 'started_on' => '2020-06-01', 'finished_on' => '2022-02-28',
+                'description' => 'Внутренние веб-сервисы на Laravel.', 'sort' => 1],
+        ]);
+
+        DB::table('resume_educations')->insert([
+            ['resume_id' => $resumeId, 'kind' => 'education', 'institution' => 'TATU',
+                'faculty' => 'Computer engineering', 'degree' => 'bachelor', 'finished_year' => 2020, 'sort' => 0],
+        ]);
+
+        DB::table('resume_languages')->insert([
+            ['resume_id' => $resumeId, 'code' => 'uz', 'level' => 'native'],
+            ['resume_id' => $resumeId, 'code' => 'ru', 'level' => 'C1'],
+            ['resume_id' => $resumeId, 'code' => 'en', 'level' => 'B2'],
+        ]);
+
+        foreach (['php' => 5, 'laravel' => 5, 'python' => 3, 'postgresql' => 4] as $slug => $level) {
+            $skillId = DB::table('skills')->where('slug', $slug)->value('id');
+            DB::table('resume_skills')->insert(['resume_id' => $resumeId, 'skill_id' => $skillId, 'level' => $level]);
+        }
+
+        DB::statement('SELECT rebuild_resume_search(?)', [$resumeId]);
     }
 
     private function description(string $title, array $skills, string $mode): string

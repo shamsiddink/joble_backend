@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
+
 use App\Enums\ApplyMethod;
 use App\Enums\ExperienceLevel;
 use App\Enums\OfferStatus;
@@ -17,11 +19,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Offer extends Model
 {
-    use HasUuids, SoftDeletes;
+    use BelongsToTenant, HasUuids, SoftDeletes;
 
     protected $fillable = [
         'slug', 'category_id', 'title', 'description', 'experience_level', 'work_mode', 'work_type',
         'apply_method', 'apply_url', 'apply_email',
+        // Подробности вакансии
+        'responsibilities', 'requirements', 'nice_to_have', 'benefits', 'languages', 'interview_steps',
+        'work_schedule', 'hours_per_week', 'probation_months', 'vacancies_count', 'team_size',
+        'education_level', 'travel_required', 'accepts_students', 'accepts_disabled',
     ];
 
     // search_vector — служебная колонка поиска, наружу не отдаём
@@ -38,6 +44,11 @@ class Offer extends Model
             'featured_until' => 'datetime',
             'published_at' => 'datetime',
             'expires_at' => 'datetime',
+            'benefits' => 'array',
+            'languages' => 'array',
+            'interview_steps' => 'array',
+            'accepts_students' => 'boolean',
+            'accepts_disabled' => 'boolean',
             'salary_min_uzs' => 'integer',
             'salary_max_uzs' => 'integer',
         ];

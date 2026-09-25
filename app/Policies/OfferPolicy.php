@@ -10,7 +10,10 @@ class OfferPolicy
 {
     public function manage(User $user, Offer $offer): bool
     {
-        return $user->is_admin || $user->isMemberOf($offer->company_id);
+        // Доступ даёт членство в компании или в рабочем пространстве вакансии
+        return $user->is_admin
+            || $user->isMemberOf($offer->company_id)
+            || ($offer->tenant_id !== null && $user->tenants()->whereKey($offer->tenant_id)->exists());
     }
 
     /** Удалять можно только черновики. */

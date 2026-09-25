@@ -9,6 +9,8 @@ use App\Http\Controllers\Api\V1\DictionaryController;
 use App\Http\Controllers\Api\V1\Employer;
 use App\Http\Controllers\Api\V1\Me;
 use App\Http\Controllers\Api\V1\OfferController;
+use App\Http\Controllers\Api\V1\ResumeController;
+use App\Http\Controllers\Api\V1\TenantController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -18,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::pattern('offer', '[0-9a-fA-F-]{36}');       // public_id (uuid)
 Route::pattern('notification', '[0-9a-fA-F-]{36}');
+Route::pattern('resume', '[0-9a-fA-F-]{36}');
 Route::pattern('application', '[0-9]+');
 Route::pattern('savedSearch', '[0-9]+');
 Route::pattern('user', '[0-9]+');
@@ -39,6 +42,8 @@ Route::get('offers/facets', [OfferController::class, 'facets'])->name('offers.fa
 Route::get('offers/map', [OfferController::class, 'map'])->name('offers.map');
 Route::get('offers/{offer}', [OfferController::class, 'show'])->name('offers.show');
 Route::post('offers/{offer}/apply', [ApplyController::class, 'store'])->middleware('throttle:apply')->name('offers.apply');
+
+Route::get('resumes/{resume}', [ResumeController::class, 'show'])->name('resumes.show');
 
 Route::get('companies/{company:slug}', [CompanyController::class, 'show'])->name('companies.show');
 Route::get('companies/{company:slug}/logo', [CompanyController::class, 'logo'])->name('files.logo');
@@ -64,13 +69,38 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::apiResource('saved-searches', Me\SavedSearchController::class)->except('show')
             ->parameters(['saved-searches' => 'savedSearch']);
 
+        // Конструктор резюме
+        Route::get('resumes', [Me\ResumeController::class, 'index'])->name('resumes.index');
+        Route::post('resumes', [Me\ResumeController::class, 'store'])->name('resumes.store');
+        Route::get('resumes/{resume}', [Me\ResumeController::class, 'show'])->name('resumes.show');
+        Route::put('resumes/{resume}', [Me\ResumeController::class, 'update'])->name('resumes.update');
+        Route::delete('resumes/{resume}', [Me\ResumeController::class, 'destroy'])->name('resumes.destroy');
+        Route::post('resumes/{resume}/publish', [Me\ResumeController::class, 'publish'])->name('resumes.publish');
+        Route::post('resumes/{resume}/hide', [Me\ResumeController::class, 'hide'])->name('resumes.hide');
+        Route::post('resumes/{resume}/files', [Me\ResumeController::class, 'uploadFile'])->name('resumes.files');
+
+        // Рабочие пространства пользователя
+        Route::get('tenants', [TenantController::class, 'index'])->name('tenants.index');
+        Route::post('tenants', [TenantController::class, 'store'])->name('tenants.store');
+
         Route::get('notifications', [Me\NotificationController::class, 'index'])->name('notifications.index');
         Route::post('notifications/read-all', [Me\NotificationController::class, 'readAll'])->name('notifications.read-all');
         Route::post('notifications/{notification}/read', [Me\NotificationController::class, 'read'])->name('notifications.read');
     });
 
     // Кабинет работодателя
-    Route::prefix('employer')->name('employer.')->where(['company' => '[0-9]+'])->group(function () {
+    Route::prefix('employer')->name('employer.')->middleware('tenant')->where(['company' => '[0-9]+'])->group(function () {
+        // Текущее рабочее пространство и его участники
+        Route::get('tenant', [TenantController::class, 'current'])->name('tenant.show');
+        Route::put('tenant', [TenantController::class, 'update'])->name('tenant.update');
+        Route::get('tenant/members', [TenantController::class, 'members'])->name('tenant.members');
+        Route::post('tenant/members', [TenantController::class, 'addMember'])->name('tenant.members.store');
+        Route::delete('tenant/members/{user}', [TenantController::class, 'removeMember'])->name('tenant.members.destroy');
+
+        // База резюме
+        Route::get('resumes', [Employer\ResumeSearchController::class, 'index'])->name('resumes.index');
+        Route::get('resumes/{resume}', [Employer\ResumeSearchController::class, 'show'])->name('resumes.show');
+
         Route::get('companies', [Employer\CompanyController::class, 'index'])->name('companies.index');
         Route::post('companies', [Employer\CompanyController::class, 'store'])->name('companies.store');
         Route::get('companies/{company}', [Employer\CompanyController::class, 'show'])->name('companies.show');

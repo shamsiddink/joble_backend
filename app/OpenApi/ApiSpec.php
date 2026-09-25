@@ -34,5 +34,8 @@ MD
 #[OA\Tag(name: 'Employer: offers', description: 'Вакансии работодателя: создание, правка, статусы, статистика')]
 #[OA\Tag(name: 'Employer: applications', description: 'Отклики на вакансии работодателя')]
 #[OA\Tag(name: 'Employer: orders', description: 'Заказ тарифов')]
+#[OA\Tag(name: 'Resumes', description: 'Конструктор резюме кандидата и публичные резюме')]
+#[OA\Tag(name: 'Workspaces', description: 'Мультитенантность: рабочие пространства работодателя и их участники')]
+#[OA\Tag(name: 'Employer: resumes', description: 'Поиск кандидатов по базе резюме')]
 #[OA\Tag(name: 'Admin', description: 'Модерация и аудит (только is_admin)')]
 class ApiSpec {}

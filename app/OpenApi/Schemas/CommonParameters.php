@@ -10,6 +10,8 @@ use OpenApi\Attributes as OA;
     schema: new OA\Schema(type: 'string', enum: ['UZS', 'USD', 'EUR'], default: 'UZS'))]
 #[OA\Parameter(parameter: 'AcceptLanguage', name: 'Accept-Language', in: 'header', description: 'Язык названий справочников',
     schema: new OA\Schema(type: 'string', enum: ['uz', 'ru', 'en'], default: 'en'))]
+#[OA\Parameter(parameter: 'TenantHeader', name: 'X-Tenant', in: 'header', description: 'Рабочее пространство: slug или id. Без заголовка берётся первое доступное',
+    schema: new OA\Schema(type: 'string'), example: 'amudarya-group')]
 #[OA\Parameter(parameter: 'OfferId', name: 'offer', in: 'path', required: true, description: 'public_id вакансии (UUID)',
     schema: new OA\Schema(type: 'string', format: 'uuid'))]
 #[OA\Parameter(parameter: 'CompanyId', name: 'company', in: 'path', required: true, description: 'ID компании',
