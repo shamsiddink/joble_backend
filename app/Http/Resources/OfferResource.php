@@ -26,6 +26,23 @@ class OfferResource extends OfferCardResource
                 'email' => $this->apply_email,
             ],
             'expires_at' => $this->expires_at,
+            'screening_questions' => $this->screening_questions ?? [],
+            // Чтобы страница вакансии показала «вы уже откликнулись» вместо кнопки
+            // Маршрут публичный, поэтому пользователя берём у guard-а sanctum
+            'my_application' => $this->when($request->user('sanctum') !== null, function () use ($request) {
+                $application = \App\Models\Application::where('offer_id', $this->id)
+                    ->where('user_id', $request->user('sanctum')->id)
+                    ->with('conversation')
+                    ->latest('id')
+                    ->first();
+
+                return $application ? [
+                    'id' => $application->id,
+                    'status' => \App\Services\ChatService::publicStatus($application->status?->value),
+                    'conversation_id' => $application->conversation?->id,
+                    'created_at' => $application->created_at,
+                ] : null;
+            }),
             // Подробности вакансии
             'details' => [
                 'responsibilities' => $this->responsibilities,

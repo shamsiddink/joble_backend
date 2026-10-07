@@ -543,6 +543,565 @@
                 ]
             }
         },
+        "/banks": {
+            "get": {
+                "tags": [
+                    "Banks"
+                ],
+                "summary": "Лента банков со счётчиками вакансий",
+                "operationId": "banks",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Bank"
+                                            }
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "total_offers": {
+                                                    "type": "integer",
+                                                    "example": 2832
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/banks/{bank}": {
+            "get": {
+                "tags": [
+                    "Banks"
+                ],
+                "summary": "Профиль банка",
+                "operationId": "bankShow",
+                "parameters": [
+                    {
+                        "name": "bank",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "nbu"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Bank"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                }
+            }
+        },
+        "/banks/{bank}/logo": {
+            "get": {
+                "tags": [
+                    "Banks"
+                ],
+                "summary": "Логотип банка (файл)",
+                "description": "Отдаётся, если логотип загружен в API; иначе фронт берёт файл из public/banks по полю logo.",
+                "operationId": "bankLogo",
+                "parameters": [
+                    {
+                        "name": "bank",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Изображение",
+                        "content": {
+                            "image/*": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                }
+            }
+        },
+        "/employer/subscription": {
+            "get": {
+                "tags": [
+                    "Employer: billing"
+                ],
+                "summary": "Текущая подписка",
+                "description": "null — подписки нет, кабинет работает на тарифе Free.",
+                "operationId": "employerSubscription",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TenantHeader"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "oneOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/Subscription"
+                                                }
+                                            ],
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Employer: billing"
+                ],
+                "summary": "Оформить или сменить тариф",
+                "description": "Повышение и «месяц → год» — сразу, с зачётом остатка текущего периода.\nПонижение и «год → месяц» — отложенной сменой с конца оплаченного периода, счёт при этом не выставляется.\nСуммы считает сервер; payment_url не null — оплату нужно завершить у провайдера.",
+                "operationId": "employerSubscriptionCheckout",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TenantHeader"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "plan",
+                                    "billing_period",
+                                    "payment_method"
+                                ],
+                                "properties": {
+                                    "plan": {
+                                        "type": "string",
+                                        "enum": [
+                                            "free",
+                                            "start",
+                                            "business",
+                                            "pro",
+                                            "enterprise"
+                                        ],
+                                        "example": "pro"
+                                    },
+                                    "billing_period": {
+                                        "type": "string",
+                                        "enum": [
+                                            "monthly",
+                                            "annual"
+                                        ],
+                                        "example": "annual"
+                                    },
+                                    "payment_method": {
+                                        "type": "string",
+                                        "example": "card"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Подписка оформлена",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "subscription": {
+                                                    "$ref": "#/components/schemas/Subscription"
+                                                },
+                                                "invoice": {
+                                                    "oneOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/SubscriptionInvoice"
+                                                        }
+                                                    ],
+                                                    "nullable": true
+                                                },
+                                                "payment_url": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/employer/subscription/invoices": {
+            "get": {
+                "tags": [
+                    "Employer: billing"
+                ],
+                "summary": "Счета подписки",
+                "operationId": "employerSubscriptionInvoices",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TenantHeader"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Новые сверху",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/SubscriptionInvoice"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/employer/subscription/cancel": {
+            "post": {
+                "tags": [
+                    "Employer: billing"
+                ],
+                "summary": "Отключить автопродление",
+                "description": "Доступ сохраняется до current_period_end.",
+                "operationId": "employerSubscriptionCancel",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TenantHeader"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Subscription"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/employer/subscription/resume": {
+            "post": {
+                "tags": [
+                    "Employer: billing"
+                ],
+                "summary": "Вернуть автопродление",
+                "operationId": "employerSubscriptionResume",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TenantHeader"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Subscription"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/employer/subscription/scheduled-change": {
+            "delete": {
+                "tags": [
+                    "Employer: billing"
+                ],
+                "summary": "Отменить отложенную смену тарифа",
+                "operationId": "employerSubscriptionScheduledChangeDelete",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TenantHeader"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Subscription"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/employer/subscription/invoices/{invoice}/paid": {
+            "post": {
+                "tags": [
+                    "Employer: billing"
+                ],
+                "summary": "Подтвердить оплату счёта",
+                "description": "Вызывается после возврата от платёжного провайдера: счёт переходит в paid, подписка — в active.",
+                "operationId": "employerSubscriptionInvoicePaid",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TenantHeader"
+                    },
+                    {
+                        "name": "invoice",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "inv_3c1b9a7e5d2f4086"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SubscriptionInvoice"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/offers/{offer}/screening": {
+            "get": {
+                "tags": [
+                    "Offers"
+                ],
+                "summary": "Вопросы отбора вакансии",
+                "description": "Публично, используется формой отклика.",
+                "operationId": "offerScreening",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/OfferId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ScreeningQuestion"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                }
+            }
+        },
+        "/employer/offers/{offer}/screening": {
+            "put": {
+                "tags": [
+                    "Employer: offers"
+                ],
+                "summary": "Изменить вопросы отбора",
+                "operationId": "employerOfferScreening",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/OfferId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "questions"
+                                ],
+                                "properties": {
+                                    "questions": {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/ScreeningQuestion"
+                                        },
+                                        "maxItems": 12
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ScreeningQuestion"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/me/profile": {
             "get": {
                 "tags": [
@@ -2531,6 +3090,9 @@
                         "$ref": "#/components/parameters/FilterQ"
                     },
                     {
+                        "$ref": "#/components/parameters/FilterBank"
+                    },
+                    {
                         "$ref": "#/components/parameters/FilterCategory"
                     },
                     {
@@ -2628,6 +3190,9 @@
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/FilterQ"
+                    },
+                    {
+                        "$ref": "#/components/parameters/FilterBank"
                     },
                     {
                         "$ref": "#/components/parameters/FilterCategory"
@@ -2730,6 +3295,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/FilterQ"
+                    },
+                    {
+                        "$ref": "#/components/parameters/FilterBank"
                     },
                     {
                         "$ref": "#/components/parameters/FilterCategory"
@@ -2898,6 +3466,16 @@
                                             "EUR"
                                         ]
                                     },
+                                    "resume_id": {
+                                        "description": "Откликнуться готовым резюме вместо файла",
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
+                                    "screening_answers": {
+                                        "description": "JSON-объект {«id вопроса»: «ответ»}",
+                                        "type": "string",
+                                        "example": "{\"a1b2c3\":\"yes\"}"
+                                    },
                                     "cv": {
                                         "description": "pdf, doc, docx до 5 МБ",
                                         "type": "string",
@@ -2944,6 +3522,881 @@
                 },
                 "security": [
                     {},
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/me/resumes": {
+            "get": {
+                "tags": [
+                    "Resumes"
+                ],
+                "summary": "Мои резюме",
+                "operationId": "meResumes",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ResumeCard"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Resumes"
+                ],
+                "summary": "Создать резюме (до 10)",
+                "operationId": "meResumeCreate",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResumeInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Создано",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Resume"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/me/resumes/{resume}": {
+            "get": {
+                "tags": [
+                    "Resumes"
+                ],
+                "summary": "Резюме целиком",
+                "operationId": "meResumeShow",
+                "parameters": [
+                    {
+                        "name": "resume",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Resume"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Resumes"
+                ],
+                "summary": "Изменить резюме",
+                "description": "Переданные блоки experiences / educations / languages / skills заменяют текущие целиком.",
+                "operationId": "meResumeUpdate",
+                "parameters": [
+                    {
+                        "name": "resume",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResumeInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Resume"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Resumes"
+                ],
+                "summary": "Удалить резюме",
+                "operationId": "meResumeDelete",
+                "parameters": [
+                    {
+                        "name": "resume",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/NoContent"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/me/resumes/{resume}/publish": {
+            "post": {
+                "tags": [
+                    "Resumes"
+                ],
+                "summary": "Опубликовать резюме",
+                "description": "Нужен хотя бы один блок опыта или заполненное «о себе».",
+                "operationId": "meResumePublish",
+                "parameters": [
+                    {
+                        "name": "resume",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Resume"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/me/resumes/{resume}/hide": {
+            "post": {
+                "tags": [
+                    "Resumes"
+                ],
+                "summary": "Снять резюме с публикации",
+                "operationId": "meResumeHide",
+                "parameters": [
+                    {
+                        "name": "resume",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Resume"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/me/resumes/{resume}/files": {
+            "post": {
+                "tags": [
+                    "Resumes"
+                ],
+                "summary": "Загрузить файл резюме или фото",
+                "operationId": "meResumeFiles",
+                "parameters": [
+                    {
+                        "name": "resume",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "cv": {
+                                        "description": "pdf, doc, docx до 5 МБ",
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "photo": {
+                                        "description": "png, jpg, webp до 1 МБ",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Resume"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/resumes/{resume}": {
+            "get": {
+                "tags": [
+                    "Resumes"
+                ],
+                "summary": "Публичное резюме",
+                "description": "Доступно, если резюме опубликовано и его видимость public или link.",
+                "operationId": "resumeShow",
+                "parameters": [
+                    {
+                        "name": "resume",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Resume"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                }
+            }
+        },
+        "/employer/resumes": {
+            "get": {
+                "tags": [
+                    "Employer: resumes"
+                ],
+                "summary": "База резюме",
+                "description": "Опубликованные резюме с видимостью public или employers.",
+                "operationId": "employerResumes",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "laravel"
+                    },
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "city",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "experience",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "work_mode",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "office",
+                                "hybrid",
+                                "remote"
+                            ]
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/Page"
+                    },
+                    {
+                        "$ref": "#/components/parameters/PerPage"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Paginated"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ResumeCard"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/employer/resumes/{resume}": {
+            "get": {
+                "tags": [
+                    "Employer: resumes"
+                ],
+                "summary": "Резюме кандидата с контактами",
+                "operationId": "employerResumeShow",
+                "parameters": [
+                    {
+                        "name": "resume",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Resume"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/me/tenants": {
+            "get": {
+                "tags": [
+                    "Workspaces"
+                ],
+                "summary": "Мои рабочие пространства",
+                "operationId": "meTenants",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Tenant"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Workspaces"
+                ],
+                "summary": "Создать рабочее пространство",
+                "operationId": "meTenantCreate",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Amudarya Group"
+                                    },
+                                    "slug": {
+                                        "description": "Поддомен; по умолчанию из названия",
+                                        "type": "string"
+                                    },
+                                    "settings": {
+                                        "type": "object",
+                                        "example": {
+                                            "locale": "ru"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Создано",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Tenant"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/employer/tenant": {
+            "get": {
+                "tags": [
+                    "Workspaces"
+                ],
+                "summary": "Текущее пространство",
+                "description": "Пространство выбирается заголовком X-Tenant (slug или id) либо поддоменом; без него берётся первое доступное.",
+                "operationId": "employerTenant",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TenantHeader"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Tenant"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Workspaces"
+                ],
+                "summary": "Изменить пространство (owner/admin)",
+                "operationId": "employerTenantUpdate",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TenantHeader"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "slug": {
+                                        "type": "string"
+                                    },
+                                    "settings": {
+                                        "type": "object"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Tenant"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/employer/tenant/members": {
+            "get": {
+                "tags": [
+                    "Workspaces"
+                ],
+                "summary": "Участники пространства",
+                "operationId": "employerTenantMembers",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TenantHeader"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Member"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Workspaces"
+                ],
+                "summary": "Добавить участника",
+                "operationId": "employerTenantMemberAdd",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TenantHeader"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "role"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "enum": [
+                                            "admin",
+                                            "recruiter"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Member"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/employer/tenant/members/{user}": {
+            "delete": {
+                "tags": [
+                    "Workspaces"
+                ],
+                "summary": "Удалить участника",
+                "operationId": "employerTenantMemberRemove",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TenantHeader"
+                    },
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/NoContent"
+                    }
+                },
+                "security": [
                     {
                         "bearerAuth": []
                     }
@@ -3289,6 +4742,14 @@
                         "type": "string",
                         "nullable": true
                     },
+                    "screening_answers": {
+                        "description": "Ответы на вопросы отбора, видны работодателю",
+                        "type": "object",
+                        "example": {
+                            "a1b2c3": "yes"
+                        },
+                        "nullable": true
+                    },
                     "expected_salary": {
                         "type": "number",
                         "nullable": true
@@ -3512,6 +4973,353 @@
                     "created_at": {
                         "type": "string",
                         "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "Bank": {
+                "description": "Банк — направление ленты площадки",
+                "properties": {
+                    "slug": {
+                        "description": "Совпадает с id банка во фронте (src/lib/banks.ts)",
+                        "type": "string",
+                        "example": "nbu"
+                    },
+                    "name": {
+                        "description": "Короткое имя для ленты",
+                        "type": "string",
+                        "example": "НБУ"
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "example": "Национальный банк Узбекистана"
+                    },
+                    "logo": {
+                        "description": "Файл знака в public/banks на фронте",
+                        "type": "string",
+                        "example": "nbu.png"
+                    },
+                    "logo_url": {
+                        "description": "Заполнен, если логотип загружен в API",
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true
+                    },
+                    "color": {
+                        "type": "string",
+                        "example": "#1c4a8f"
+                    },
+                    "compact": {
+                        "description": "Плотный знак — рисуется мельче",
+                        "type": "boolean"
+                    },
+                    "placeholder": {
+                        "description": "Временная монограмма вместо логотипа",
+                        "type": "boolean"
+                    },
+                    "keywords": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "nbu",
+                            "национальныйбанк"
+                        ]
+                    },
+                    "website": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "offers_count": {
+                        "type": "integer",
+                        "example": 91
+                    },
+                    "description": {
+                        "description": "Поля ниже — только на GET /banks/{bank}",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "license_number": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "founded_year": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "employees_range": {
+                        "type": "string",
+                        "enum": [
+                            "1-100",
+                            "101-500",
+                            "501-1000",
+                            "1001-5000",
+                            "5000+"
+                        ],
+                        "nullable": true
+                    },
+                    "hq_city": {
+                        "type": "string",
+                        "example": "tashkent",
+                        "nullable": true
+                    },
+                    "hq_city_name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "socials": {
+                        "type": "object",
+                        "example": {
+                            "telegram": "https://t.me/example"
+                        },
+                        "nullable": true
+                    },
+                    "companies": {
+                        "description": "Компании банка, публикующие вакансии",
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "slug": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "is_verified": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Subscription": {
+                "description": "Подписка кабинета работодателя",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "example": "sub_9f2c1a8b7d6e5f40"
+                    },
+                    "plan": {
+                        "type": "string",
+                        "enum": [
+                            "free",
+                            "start",
+                            "business",
+                            "pro",
+                            "enterprise"
+                        ]
+                    },
+                    "billing_period": {
+                        "type": "string",
+                        "enum": [
+                            "monthly",
+                            "annual"
+                        ]
+                    },
+                    "price": {
+                        "description": "Снимок цены периода на момент оформления",
+                        "type": "integer",
+                        "example": 199000
+                    },
+                    "currency": {
+                        "type": "string",
+                        "example": "UZS"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "pending_payment",
+                            "past_due",
+                            "cancelled",
+                            "expired"
+                        ]
+                    },
+                    "started_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "current_period_start": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "current_period_end": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "next_billing_date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "auto_renew": {
+                        "type": "boolean"
+                    },
+                    "cancelled_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "payment_method": {
+                        "type": "string",
+                        "example": "card"
+                    },
+                    "scheduled_change": {
+                        "description": "Отложенная смена тарифа с конца оплаченного периода",
+                        "properties": {
+                            "plan": {
+                                "type": "string"
+                            },
+                            "billing_period": {
+                                "type": "string"
+                            },
+                            "effective_at": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        },
+                        "type": "object",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "SubscriptionInvoice": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "example": "inv_3c1b9a7e5d2f4086"
+                    },
+                    "number": {
+                        "type": "string",
+                        "example": "GS-2026-000001"
+                    },
+                    "subscription_id": {
+                        "type": "string"
+                    },
+                    "plan": {
+                        "type": "string"
+                    },
+                    "billing_period": {
+                        "type": "string",
+                        "enum": [
+                            "monthly",
+                            "annual"
+                        ]
+                    },
+                    "issued_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "period_start": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "period_end": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "amount": {
+                        "description": "Цена периода по прайсу",
+                        "type": "integer",
+                        "example": 9590000
+                    },
+                    "credit": {
+                        "description": "Зачёт остатка прошлого периода",
+                        "type": "integer",
+                        "example": 198000
+                    },
+                    "total": {
+                        "description": "К оплате",
+                        "type": "integer",
+                        "example": 9392000
+                    },
+                    "currency": {
+                        "type": "string",
+                        "example": "UZS"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "paid",
+                            "pending",
+                            "void"
+                        ]
+                    },
+                    "payment_method": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "ScreeningQuestion": {
+                "description": "Вопрос отбора кандидата",
+                "required": [
+                    "id",
+                    "type",
+                    "text",
+                    "weight"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "example": "a1b2c3"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "yesno",
+                            "choice",
+                            "number",
+                            "text"
+                        ]
+                    },
+                    "text": {
+                        "type": "string",
+                        "example": "Готовы работать в офисе в Ташкенте?"
+                    },
+                    "options": {
+                        "description": "Варианты для type=choice",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "weight": {
+                        "description": "Важность в итоговом балле",
+                        "type": "integer",
+                        "maximum": 3,
+                        "minimum": 1
+                    },
+                    "rule": {
+                        "description": "Стоп-фактор: expect у yesno, allowed у choice, min/max у number",
+                        "properties": {
+                            "expect": {
+                                "type": "string",
+                                "enum": [
+                                    "yes",
+                                    "no"
+                                ]
+                            },
+                            "allowed": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "min": {
+                                "type": "number"
+                            },
+                            "max": {
+                                "type": "number"
+                            }
+                        },
+                        "type": "object",
+                        "nullable": true
                     }
                 },
                 "type": "object"
@@ -4342,6 +6150,32 @@
                         "type": "string",
                         "example": "php"
                     },
+                    "bank": {
+                        "description": "Банк вакансии — логотип в ленте и на карте",
+                        "properties": {
+                            "slug": {
+                                "type": "string",
+                                "example": "nbu"
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "НБУ"
+                            },
+                            "full_name": {
+                                "type": "string"
+                            },
+                            "logo": {
+                                "type": "string",
+                                "example": "nbu.png"
+                            },
+                            "color": {
+                                "type": "string",
+                                "example": "#1c4a8f"
+                            }
+                        },
+                        "type": "object",
+                        "nullable": true
+                    },
                     "experience_level": {
                         "type": "string",
                         "enum": [
@@ -4583,6 +6417,120 @@
                         "format": "date-time",
                         "nullable": true
                     },
+                    "screening_questions": {
+                        "description": "Вопросы отбора для формы отклика",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ScreeningQuestion"
+                        }
+                    },
+                    "details": {
+                        "description": "Подробности вакансии",
+                        "properties": {
+                            "responsibilities": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "requirements": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "nice_to_have": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "benefits": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "example": [
+                                    "dms",
+                                    "courses"
+                                ]
+                            },
+                            "languages": {
+                                "type": "array",
+                                "items": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "example": "en"
+                                        },
+                                        "level": {
+                                            "type": "string",
+                                            "example": "B2"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            "interview_steps": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "work_schedule": {
+                                "type": "string",
+                                "enum": [
+                                    "5/2",
+                                    "2/2",
+                                    "6/1",
+                                    "flexible",
+                                    "shift"
+                                ],
+                                "nullable": true
+                            },
+                            "hours_per_week": {
+                                "type": "integer",
+                                "example": 40,
+                                "nullable": true
+                            },
+                            "probation_months": {
+                                "type": "integer",
+                                "example": 3,
+                                "nullable": true
+                            },
+                            "vacancies_count": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "team_size": {
+                                "type": "integer",
+                                "example": 12,
+                                "nullable": true
+                            },
+                            "education_level": {
+                                "type": "string",
+                                "enum": [
+                                    "none",
+                                    "secondary",
+                                    "vocational",
+                                    "bachelor",
+                                    "master",
+                                    "phd"
+                                ],
+                                "nullable": true
+                            },
+                            "travel_required": {
+                                "type": "string",
+                                "enum": [
+                                    "never",
+                                    "sometimes",
+                                    "often"
+                                ],
+                                "nullable": true
+                            },
+                            "accepts_students": {
+                                "type": "boolean"
+                            },
+                            "accepts_disabled": {
+                                "type": "boolean"
+                            }
+                        },
+                        "type": "object"
+                    },
                     "expires_at": {
                         "type": "string",
                         "format": "date-time",
@@ -4646,6 +6594,16 @@
                     "with_salary": {
                         "type": "integer",
                         "example": 2306
+                    },
+                    "bank": {
+                        "type": "object",
+                        "example": {
+                            "nbu": 91,
+                            "sqb": 87
+                        },
+                        "additionalProperties": {
+                            "type": "integer"
+                        }
                     },
                     "category": {
                         "type": "object",
@@ -4746,6 +6704,12 @@
                         "example": "javascript",
                         "nullable": true
                     },
+                    "bank": {
+                        "description": "Самый частый банк в кластере",
+                        "type": "string",
+                        "example": "nbu",
+                        "nullable": true
+                    },
                     "sample": {
                         "description": "До 5 public_id",
                         "type": "array",
@@ -4779,6 +6743,17 @@
                         "description": "slug категории — иконка на карте",
                         "type": "string",
                         "example": "banking"
+                    },
+                    "bank": {
+                        "description": "slug банка — логотип маркера",
+                        "type": "string",
+                        "example": "nbu",
+                        "nullable": true
+                    },
+                    "bank_color": {
+                        "type": "string",
+                        "example": "#1c4a8f",
+                        "nullable": true
                     },
                     "lat": {
                         "type": "number"
@@ -4961,6 +6936,122 @@
                         },
                         "maxItems": 10
                     },
+                    "responsibilities": {
+                        "type": "string",
+                        "example": "- Разработка сервисов\n- Код-ревью",
+                        "nullable": true
+                    },
+                    "requirements": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "nice_to_have": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "benefits": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 20,
+                        "example": [
+                            "dms",
+                            "courses"
+                        ]
+                    },
+                    "languages": {
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "code",
+                                "level"
+                            ],
+                            "properties": {
+                                "code": {
+                                    "type": "string",
+                                    "example": "en"
+                                },
+                                "level": {
+                                    "type": "string",
+                                    "enum": [
+                                        "A1",
+                                        "A2",
+                                        "B1",
+                                        "B2",
+                                        "C1",
+                                        "C2",
+                                        "native"
+                                    ]
+                                }
+                            },
+                            "type": "object"
+                        },
+                        "maxItems": 5
+                    },
+                    "interview_steps": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 8
+                    },
+                    "work_schedule": {
+                        "type": "string",
+                        "enum": [
+                            "5/2",
+                            "2/2",
+                            "6/1",
+                            "flexible",
+                            "shift"
+                        ],
+                        "nullable": true
+                    },
+                    "hours_per_week": {
+                        "type": "integer",
+                        "example": 40,
+                        "nullable": true
+                    },
+                    "probation_months": {
+                        "type": "integer",
+                        "example": 3,
+                        "nullable": true
+                    },
+                    "vacancies_count": {
+                        "type": "integer",
+                        "default": 1
+                    },
+                    "team_size": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "education_level": {
+                        "type": "string",
+                        "enum": [
+                            "none",
+                            "secondary",
+                            "vocational",
+                            "bachelor",
+                            "master",
+                            "phd"
+                        ],
+                        "nullable": true
+                    },
+                    "travel_required": {
+                        "type": "string",
+                        "enum": [
+                            "never",
+                            "sometimes",
+                            "often"
+                        ],
+                        "nullable": true
+                    },
+                    "accepts_students": {
+                        "type": "boolean"
+                    },
+                    "accepts_disabled": {
+                        "type": "boolean"
+                    },
                     "skills": {
                         "type": "array",
                         "items": {
@@ -4986,6 +7077,534 @@
                             "type": "object"
                         },
                         "maxItems": 15
+                    }
+                },
+                "type": "object"
+            },
+            "ResumeCard": {
+                "description": "Короткая карточка резюме",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "Backend developer (PHP, Python)"
+                    },
+                    "category": {
+                        "type": "string",
+                        "example": "php",
+                        "nullable": true
+                    },
+                    "experience_level": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "experience_months": {
+                        "type": "integer",
+                        "example": 42,
+                        "nullable": true
+                    },
+                    "city": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "salary_expectation": {
+                        "type": "number",
+                        "example": 2200,
+                        "nullable": true
+                    },
+                    "salary_currency": {
+                        "type": "string",
+                        "example": "USD",
+                        "nullable": true
+                    },
+                    "skills": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "draft",
+                            "published",
+                            "hidden"
+                        ]
+                    },
+                    "visibility": {
+                        "type": "string",
+                        "enum": [
+                            "public",
+                            "employers",
+                            "link"
+                        ]
+                    },
+                    "views_count": {
+                        "type": "integer"
+                    },
+                    "published_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "Resume": {
+                "description": "Полное резюме: карточка плюс блоки",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ResumeCard"
+                    },
+                    {
+                        "properties": {
+                            "about": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "relocation": {
+                                "type": "boolean"
+                            },
+                            "travel_ready": {
+                                "type": "string",
+                                "enum": [
+                                    "never",
+                                    "sometimes",
+                                    "often"
+                                ]
+                            },
+                            "employment_types": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "example": [
+                                    "permanent",
+                                    "b2b"
+                                ]
+                            },
+                            "work_modes": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "example": [
+                                    "remote",
+                                    "hybrid"
+                                ]
+                            },
+                            "city_name": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "contacts": {
+                                "description": "Видны владельцу и работодателю",
+                                "type": "object",
+                                "nullable": true
+                            },
+                            "owner": {
+                                "properties": {
+                                    "full_name": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object",
+                                "nullable": true
+                            },
+                            "experiences": {
+                                "type": "array",
+                                "items": {
+                                    "properties": {
+                                        "company": {
+                                            "type": "string"
+                                        },
+                                        "position": {
+                                            "type": "string"
+                                        },
+                                        "city": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "website": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "started_on": {
+                                            "type": "string",
+                                            "format": "date"
+                                        },
+                                        "finished_on": {
+                                            "type": "string",
+                                            "format": "date",
+                                            "nullable": true
+                                        },
+                                        "is_current": {
+                                            "type": "boolean"
+                                        },
+                                        "description": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            "educations": {
+                                "type": "array",
+                                "items": {
+                                    "properties": {
+                                        "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                                "education",
+                                                "course",
+                                                "certificate"
+                                            ]
+                                        },
+                                        "institution": {
+                                            "type": "string"
+                                        },
+                                        "faculty": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "degree": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "finished_year": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            "languages": {
+                                "type": "array",
+                                "items": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "example": "en"
+                                        },
+                                        "level": {
+                                            "type": "string",
+                                            "enum": [
+                                                "A1",
+                                                "A2",
+                                                "B1",
+                                                "B2",
+                                                "C1",
+                                                "C2",
+                                                "native"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            "skills": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/Skill"
+                                }
+                            },
+                            "cv": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/FileInfo"
+                                    }
+                                ],
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "ResumeInput": {
+                "description": "POST — обязателен title; PUT — любые поля частично",
+                "required": [
+                    "title"
+                ],
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "maxLength": 150,
+                        "example": "Backend developer (PHP, Python)"
+                    },
+                    "category": {
+                        "type": "string",
+                        "example": "php",
+                        "nullable": true
+                    },
+                    "experience_level": {
+                        "type": "string",
+                        "enum": [
+                            "intern",
+                            "junior",
+                            "mid",
+                            "senior",
+                            "lead",
+                            "manager"
+                        ]
+                    },
+                    "city": {
+                        "type": "string",
+                        "example": "tashkent",
+                        "nullable": true
+                    },
+                    "relocation": {
+                        "type": "boolean"
+                    },
+                    "travel_ready": {
+                        "type": "string",
+                        "enum": [
+                            "never",
+                            "sometimes",
+                            "often"
+                        ]
+                    },
+                    "employment_types": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "permanent"
+                        ]
+                    },
+                    "work_modes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "remote"
+                        ]
+                    },
+                    "salary_expectation": {
+                        "type": "number",
+                        "example": 2200,
+                        "nullable": true
+                    },
+                    "salary_currency": {
+                        "type": "string",
+                        "enum": [
+                            "UZS",
+                            "USD",
+                            "EUR"
+                        ]
+                    },
+                    "about": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "contacts": {
+                        "type": "object",
+                        "example": {
+                            "telegram": "@jamshid"
+                        }
+                    },
+                    "visibility": {
+                        "type": "string",
+                        "enum": [
+                            "public",
+                            "employers",
+                            "link"
+                        ]
+                    },
+                    "experiences": {
+                        "description": "Полностью заменяет блок опыта",
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "company",
+                                "position",
+                                "started_on"
+                            ],
+                            "properties": {
+                                "company": {
+                                    "type": "string",
+                                    "example": "Registan Labs"
+                                },
+                                "position": {
+                                    "type": "string",
+                                    "example": "Backend developer"
+                                },
+                                "city": {
+                                    "type": "string"
+                                },
+                                "website": {
+                                    "type": "string",
+                                    "format": "uri"
+                                },
+                                "started_on": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "example": "2022-03-01"
+                                },
+                                "finished_on": {
+                                    "description": "NULL — работает сейчас",
+                                    "type": "string",
+                                    "format": "date",
+                                    "nullable": true
+                                },
+                                "description": {
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "educations": {
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "institution"
+                            ],
+                            "properties": {
+                                "kind": {
+                                    "type": "string",
+                                    "default": "education",
+                                    "enum": [
+                                        "education",
+                                        "course",
+                                        "certificate"
+                                    ]
+                                },
+                                "institution": {
+                                    "type": "string",
+                                    "example": "TATU"
+                                },
+                                "faculty": {
+                                    "type": "string"
+                                },
+                                "degree": {
+                                    "type": "string",
+                                    "enum": [
+                                        "secondary",
+                                        "vocational",
+                                        "bachelor",
+                                        "master",
+                                        "phd"
+                                    ]
+                                },
+                                "finished_year": {
+                                    "type": "integer",
+                                    "example": 2020
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "languages": {
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "code",
+                                "level"
+                            ],
+                            "properties": {
+                                "code": {
+                                    "type": "string",
+                                    "example": "en"
+                                },
+                                "level": {
+                                    "type": "string",
+                                    "enum": [
+                                        "A1",
+                                        "A2",
+                                        "B1",
+                                        "B2",
+                                        "C1",
+                                        "C2",
+                                        "native"
+                                    ]
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "skills": {
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "slug"
+                            ],
+                            "properties": {
+                                "slug": {
+                                    "type": "string",
+                                    "example": "laravel"
+                                },
+                                "level": {
+                                    "type": "integer",
+                                    "maximum": 5,
+                                    "minimum": 1
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Tenant": {
+                "description": "Рабочее пространство работодателя",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "slug": {
+                        "description": "Поддомен и значение заголовка X-Tenant",
+                        "type": "string",
+                        "example": "amudarya-group"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Amudarya Group"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "suspended"
+                        ]
+                    },
+                    "settings": {
+                        "type": "object",
+                        "example": {
+                            "locale": "ru"
+                        }
+                    },
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "owner",
+                            "admin",
+                            "recruiter"
+                        ]
+                    },
+                    "companies_count": {
+                        "type": "integer"
+                    },
+                    "offers_count": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
                     }
                 },
                 "type": "object"
@@ -5119,6 +7738,15 @@
                     ]
                 }
             },
+            "TenantHeader": {
+                "name": "X-Tenant",
+                "in": "header",
+                "description": "Рабочее пространство: slug или id. Без заголовка берётся первое доступное",
+                "schema": {
+                    "type": "string"
+                },
+                "example": "amudarya-group"
+            },
             "OfferId": {
                 "name": "offer",
                 "in": "path",
@@ -5156,6 +7784,22 @@
                     "maxLength": 100
                 },
                 "example": "laravel"
+            },
+            "FilterBank": {
+                "name": "bank[]",
+                "in": "query",
+                "description": "Банки (slug из GET /banks); можно несколько или через запятую",
+                "explode": true,
+                "schema": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "maxItems": 10
+                },
+                "example": [
+                    "nbu"
+                ]
             },
             "FilterCategory": {
                 "name": "category",
@@ -5341,6 +7985,10 @@
             "description": "Регистрация, вход, текущий пользователь"
         },
         {
+            "name": "Banks",
+            "description": "Банки Узбекистана: лента направлений и профиль банка"
+        },
+        {
             "name": "Dictionaries",
             "description": "Категории, регионы, навыки, валюты, тарифы"
         },
@@ -5371,6 +8019,22 @@
         {
             "name": "Employer: orders",
             "description": "Заказ тарифов"
+        },
+        {
+            "name": "Resumes",
+            "description": "Конструктор резюме кандидата и публичные резюме"
+        },
+        {
+            "name": "Workspaces",
+            "description": "Мультитенантность: рабочие пространства работодателя и их участники"
+        },
+        {
+            "name": "Employer: resumes",
+            "description": "Поиск кандидатов по базе резюме"
+        },
+        {
+            "name": "Employer: billing",
+            "description": "Подписка работодателя: тарифы, счета, отмена"
         },
         {
             "name": "Admin",

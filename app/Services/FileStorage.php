@@ -6,6 +6,7 @@ use App\Models\StoredFile;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -33,6 +34,24 @@ class FileStorage
     {
         return Storage::disk($file->disk)->download($file->path, $file->original_name, [
             'Content-Type' => $file->mime,
+        ]);
+    }
+
+    /** Сохранить сгенерированный документ (снимок CV для отклика). */
+    public function storeContents(string $contents, string $name, string $mime, ?User $user, string $folder): StoredFile
+    {
+        $disk = config('filesystems.default');
+        $path = $folder.'/'.now()->format('Y/m').'/'.Str::uuid7().'.'.pathinfo($name, PATHINFO_EXTENSION);
+        Storage::disk($disk)->put($path, $contents);
+
+        return StoredFile::create([
+            'owner_user_id' => $user?->id,
+            'disk' => $disk,
+            'path' => $path,
+            'original_name' => $name,
+            'mime' => $mime,
+            'size_bytes' => strlen($contents),
+            'sha256' => hash('sha256', $contents),
         ]);
     }
 }

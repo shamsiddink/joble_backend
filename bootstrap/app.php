@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\PublicCacheHeaders;
+use App\Http\Middleware\TokenFromQuery;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\SetLocaleFromHeader;
@@ -19,7 +21,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(prepend: [SetLocaleFromHeader::class]);
-        $middleware->alias(['admin' => EnsureUserIsAdmin::class, 'active' => EnsureUserIsActive::class, 'tenant' => ResolveTenant::class]);
+        // Гостя админки уводим на её собственную форму входа
+        $middleware->redirectGuestsTo(fn () => route('admin.login'));
+        $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
+
+        $middleware->alias(['admin' => EnsureUserIsAdmin::class, 'active' => EnsureUserIsActive::class, 'tenant' => ResolveTenant::class,
+            'public-cache' => PublicCacheHeaders::class,
+            'token-query' => TokenFromQuery::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Всё под /api отдаём только в JSON (включая 404, 401, 403, 422)

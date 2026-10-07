@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(DictionarySeeder::class);
+        $this->call(BankSeeder::class);
 
         if (! app()->isProduction()) {
             $this->call(DemoSeeder::class);

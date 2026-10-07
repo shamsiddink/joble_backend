@@ -4,12 +4,17 @@ use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\ModerationController;
 use App\Http\Controllers\Api\V1\ApplyController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BankController;
+use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\DictionaryController;
 use App\Http\Controllers\Api\V1\Employer;
 use App\Http\Controllers\Api\V1\Me;
 use App\Http\Controllers\Api\V1\OfferController;
+use App\Http\Controllers\Api\V1\InterviewController;
 use App\Http\Controllers\Api\V1\ResumeController;
+use App\Http\Controllers\Api\V1\StatsController;
+use App\Http\Controllers\Api\V1\ScreeningController;
 use App\Http\Controllers\Api\V1\TenantController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,24 +34,58 @@ Route::pattern('user', '[0-9]+');
 Route::prefix('auth')->middleware('throttle:auth')->group(function () {
     Route::post('register', [AuthController::class, 'register'])->name('auth.register');
     Route::post('login', [AuthController::class, 'login'])->name('auth.login');
+
+    // Восстановление пароля: письмо со ссылкой на /reset-password во фронтенде
+    Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->name('auth.forgot-password');
+    Route::post('reset-password', [AuthController::class, 'resetPassword'])->name('auth.reset-password');
 });
 
-Route::get('categories', [DictionaryController::class, 'categories'])->name('categories.index');
-Route::get('regions', [DictionaryController::class, 'regions'])->name('regions.index');
-Route::get('skills', [DictionaryController::class, 'skills'])->name('skills.index');
-Route::get('dictionaries', [DictionaryController::class, 'dictionaries'])->name('dictionaries');
-Route::get('plans', [DictionaryController::class, 'plans'])->name('plans.index');
+/*
+| Публичные GET: ответы одинаковы для всех гостей, поэтому уходят с ETag и s-maxage —
+| повторный запрос закрывается как 304, а nginx или CDN отдаёт их вообще без PHP.
+*/
+Route::middleware('public-cache:300')->group(function () {
+    Route::get('push-key', [Me\PushController::class, 'key'])->name('push.key');
 
-Route::get('offers', [OfferController::class, 'index'])->name('offers.index');
-Route::get('offers/facets', [OfferController::class, 'facets'])->name('offers.facets');
-Route::get('offers/map', [OfferController::class, 'map'])->name('offers.map');
-Route::get('offers/{offer}', [OfferController::class, 'show'])->name('offers.show');
-Route::post('offers/{offer}/apply', [ApplyController::class, 'store'])->middleware('throttle:apply')->name('offers.apply');
 
-Route::get('resumes/{resume}', [ResumeController::class, 'show'])->name('resumes.show');
+    Route::get('banks', [BankController::class, 'index'])->name('banks.index');
+    Route::get('banks/{bank}/logo', [BankController::class, 'logo'])->name('banks.logo');
+    Route::get('banks/{bank}', [BankController::class, 'show'])->name('banks.show');
 
-Route::get('companies/{company:slug}', [CompanyController::class, 'show'])->name('companies.show');
-Route::get('companies/{company:slug}/logo', [CompanyController::class, 'logo'])->name('files.logo');
+    Route::get('categories', [DictionaryController::class, 'categories'])->name('categories.index');
+    Route::get('regions', [DictionaryController::class, 'regions'])->name('regions.index');
+    Route::get('skills', [DictionaryController::class, 'skills'])->name('skills.index');
+    Route::get('dictionaries', [DictionaryController::class, 'dictionaries'])->name('dictionaries');
+    Route::get('plans', [DictionaryController::class, 'plans'])->name('plans.index');
+
+    Route::get('offers', [OfferController::class, 'index'])->name('offers.index');
+    Route::get('offers/facets', [OfferController::class, 'facets'])->name('offers.facets');
+    Route::get('offers/map', [OfferController::class, 'map'])->name('offers.map');
+    Route::get('offers/{offer}', [OfferController::class, 'show'])->name('offers.show');
+    Route::get('offers/{offer}/screening', [ScreeningController::class, 'show'])->name('offers.screening');
+    Route::post('offers/{offer}/apply', [ApplyController::class, 'store'])->middleware('throttle:apply')->name('offers.apply');
+
+    Route::get('resumes/{resume}', [ResumeController::class, 'show'])->name('resumes.show');
+
+/*
+| Потоки сообщений (Server-Sent Events). EventSource не умеет слать заголовки,
+| поэтому токен можно передать параметром ?token=… — его подставит token-query.
+*/
+Route::middleware(['token-query', 'auth:sanctum', 'active'])->group(function () {
+    Route::get('me/conversations/{conversation}/stream', [ChatController::class, 'stream'])->name('me.conversations.stream');
+    Route::get('employer/conversations/{conversation}/stream', [ChatController::class, 'stream'])->name('employer.conversations.stream');
+});
+
+// Истории собеседований и индекс прозрачности банков
+Route::get('companies/{company:slug}/interviews', [InterviewController::class, 'index'])->name('companies.interviews');
+Route::post('companies/{company:slug}/interviews', [InterviewController::class, 'store'])
+    ->middleware('auth:sanctum')->name('companies.interviews.store');
+Route::get('stats/banks', [StatsController::class, 'banks'])->name('stats.banks');
+
+    Route::get('companies', [CompanyController::class, 'index'])->name('companies.index');
+    Route::get('companies/{company:slug}', [CompanyController::class, 'show'])->name('companies.show');
+    Route::get('companies/{company:slug}/logo', [CompanyController::class, 'logo'])->name('files.logo');
+});
 
 // ---------- Требуется токен ----------
 Route::middleware(['auth:sanctum', 'active'])->group(function () {
@@ -83,6 +122,22 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('tenants', [TenantController::class, 'index'])->name('tenants.index');
         Route::post('tenants', [TenantController::class, 'store'])->name('tenants.store');
 
+        // Анонимный режим кандидата
+        Route::get('privacy', [Me\PrivacyController::class, 'show'])->name('privacy.show');
+        Route::put('privacy', [Me\PrivacyController::class, 'update'])->name('privacy.update');
+
+        Route::post('applications/{application}/reveal', [Me\ApplicationController::class, 'reveal'])->name('applications.reveal');
+
+        // Чат кандидата с работодателями
+        Route::get('conversations', [ChatController::class, 'index'])->name('conversations.index');
+        Route::get('conversations/unread', [ChatController::class, 'unread'])->name('conversations.unread');
+        Route::get('conversations/{conversation}/messages', [ChatController::class, 'messages'])->name('conversations.messages');
+        Route::post('conversations/{conversation}/messages', [ChatController::class, 'store'])->name('conversations.messages.store');
+
+        // Уведомления браузера
+        Route::post('push-subscriptions', [Me\PushController::class, 'store'])->name('push.store');
+        Route::delete('push-subscriptions', [Me\PushController::class, 'destroy'])->name('push.destroy');
+
         Route::get('notifications', [Me\NotificationController::class, 'index'])->name('notifications.index');
         Route::post('notifications/read-all', [Me\NotificationController::class, 'readAll'])->name('notifications.read-all');
         Route::post('notifications/{notification}/read', [Me\NotificationController::class, 'read'])->name('notifications.read');
@@ -98,6 +153,12 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::delete('tenant/members/{user}', [TenantController::class, 'removeMember'])->name('tenant.members.destroy');
 
         // База резюме
+        // Сообщения в кабинете работодателя — те же ветки, что у кандидата
+        Route::get('conversations', [ChatController::class, 'index'])->name('conversations.index');
+        Route::get('conversations/unread', [ChatController::class, 'unread'])->name('conversations.unread');
+        Route::get('conversations/{conversation}/messages', [ChatController::class, 'messages'])->name('conversations.messages');
+        Route::post('conversations/{conversation}/messages', [ChatController::class, 'store'])->name('conversations.messages.store');
+
         Route::get('resumes', [Employer\ResumeSearchController::class, 'index'])->name('resumes.index');
         Route::get('resumes/{resume}', [Employer\ResumeSearchController::class, 'show'])->name('resumes.show');
 
@@ -110,6 +171,18 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('companies/{company}/members', [Employer\CompanyController::class, 'addMember'])->name('companies.members.store');
         Route::delete('companies/{company}/members/{user}', [Employer\CompanyController::class, 'removeMember'])->name('companies.members.destroy');
 
+        // Подписка рабочего пространства
+        Route::get('subscription', [Employer\SubscriptionController::class, 'show'])->name('subscription.show');
+        Route::post('subscription', [Employer\SubscriptionController::class, 'store'])->name('subscription.store');
+        Route::get('subscription/invoices', [Employer\SubscriptionController::class, 'invoices'])->name('subscription.invoices');
+        Route::post('subscription/cancel', [Employer\SubscriptionController::class, 'cancel'])->name('subscription.cancel');
+        Route::post('subscription/resume', [Employer\SubscriptionController::class, 'resume'])->name('subscription.resume');
+        Route::delete('subscription/scheduled-change', [Employer\SubscriptionController::class, 'destroyScheduledChange'])
+            ->name('subscription.scheduled-change.destroy');
+        Route::post('subscription/invoices/{invoice}/paid', [Employer\SubscriptionController::class, 'markPaid'])
+            ->name('subscription.invoices.paid');
+
+        Route::put('offers/{offer}/screening', [ScreeningController::class, 'update'])->name('offers.screening.update');
         Route::get('offers', [Employer\OfferController::class, 'index'])->name('offers.index');
         Route::post('offers', [Employer\OfferController::class, 'store'])->name('offers.store');
         Route::get('offers/{offer}', [Employer\OfferController::class, 'show'])->name('offers.show');
@@ -137,3 +210,6 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
     });
 });
+
+// CV кандидата: /me/cvs (модуль backend/cv-module из поставки фронтенда)
+require __DIR__.'/cv.php';

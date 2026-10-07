@@ -43,10 +43,27 @@ class ResolveTenant
         return $response;
     }
 
+    /**
+     * Поддомен считается именем пространства только на основном домене площадки
+     * (JOBFLOW_TENANT_DOMAIN). Иначе 127.0.0.1 превратился бы в пространство «127».
+     */
     private function fromSubdomain(Request $request): ?string
     {
-        $parts = explode('.', $request->getHost());
+        $domain = config('jobflow.tenant_domain');
+        if (! $domain) {
+            return null;
+        }
 
-        return count($parts) > 2 && ! in_array($parts[0], ['www', 'api'], true) ? $parts[0] : null;
+        $host = $request->getHost();
+        $suffix = '.'.ltrim($domain, '.');
+        if (! str_ends_with($host, $suffix)) {
+            return null;
+        }
+
+        $subdomain = substr($host, 0, -strlen($suffix));
+
+        return $subdomain === '' || str_contains($subdomain, '.') || in_array($subdomain, ['www', 'api'], true)
+            ? null
+            : $subdomain;
     }
 }

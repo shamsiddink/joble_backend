@@ -37,6 +37,14 @@ class OfferCardResource extends JsonResource
                 'is_verified' => $this->company->verified_at !== null,
             ],
             'category' => $this->category->slug,
+            // Банк вакансии: лента направлений и логотип на карте
+            'bank' => $this->whenLoaded('bank', fn () => $this->bank ? [
+                'slug' => $this->bank->slug,
+                'name' => $this->bank->name,
+                'full_name' => $this->bank->full_name,
+                'logo' => $this->bank->logo,
+                'color' => $this->bank->color,
+            ] : null),
             'experience_level' => $this->experience_level,
             'work_mode' => $this->work_mode,
             'work_type' => $this->work_type,

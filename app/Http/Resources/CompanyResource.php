@@ -14,7 +14,15 @@ class CompanyResource extends JsonResource
             'id' => $this->id,
             'slug' => $this->slug,
             'name' => $this->name,
+            // Свой логотип, если загружен; иначе фронт рисует знак банка из public/banks
             'logo_url' => $this->logo_file_id ? route('files.logo', $this->slug) : null,
+            'bank' => $this->whenLoaded('bank', fn () => $this->bank ? [
+                'slug' => $this->bank->slug,
+                'name' => $this->bank->name,
+                'full_name' => $this->bank->full_name,
+                'logo' => $this->bank->logo,
+                'color' => $this->bank->color,
+            ] : null),
             'website' => $this->website,
             'description' => $this->description,
             'size_range' => $this->size_range,

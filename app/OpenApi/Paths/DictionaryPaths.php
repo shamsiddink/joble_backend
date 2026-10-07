@@ -48,6 +48,24 @@ class DictionaryPaths
         ]))])]
     public function plans() {}
 
+    #[OA\Get(path: '/companies', operationId: 'companies', summary: 'Каталог компаний', tags: ['Companies'],
+        description: 'Сортировка — по числу открытых вакансий. logo_url заполнен, если компания загрузила логотип; иначе используйте знак банка из блока bank.',
+        parameters: [
+            new OA\Parameter(name: 'q', in: 'query', description: 'Поиск по названию', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'bank', in: 'query', description: 'slug банка', schema: new OA\Schema(type: 'string'), example: 'nbu'),
+            new OA\Parameter(name: 'with_offers', in: 'query', description: 'Только с открытыми вакансиями', schema: new OA\Schema(type: 'boolean')),
+            new OA\Parameter(ref: '#/components/parameters/Page'),
+            new OA\Parameter(ref: '#/components/parameters/PerPage'),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(allOf: [
+                new OA\Schema(ref: '#/components/schemas/Paginated'),
+                new OA\Schema(properties: [new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: '#/components/schemas/Company'))]),
+            ])),
+            new OA\Response(ref: '#/components/responses/ValidationError', response: 422),
+        ])]
+    public function companies() {}
+
     #[OA\Get(path: '/companies/{company}', operationId: 'companyShow', summary: 'Публичная страница компании', tags: ['Companies'],
         parameters: [new OA\Parameter(name: 'company', in: 'path', required: true, description: 'slug компании',
             schema: new OA\Schema(type: 'string'), example: 'amudarya-tech')],

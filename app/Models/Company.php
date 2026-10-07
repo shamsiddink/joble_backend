@@ -35,6 +35,16 @@ class Company extends Model
         return $this->hasMany(Offer::class);
     }
 
+    public function interviews(): HasMany
+    {
+        return $this->hasMany(InterviewExperience::class);
+    }
+
+    public function bank(): BelongsTo
+    {
+        return $this->belongsTo(Bank::class);
+    }
+
     public function logo(): BelongsTo
     {
         return $this->belongsTo(StoredFile::class, 'logo_file_id');

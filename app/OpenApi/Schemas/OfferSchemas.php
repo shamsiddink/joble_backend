@@ -46,6 +46,13 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'title', type: 'string', example: 'Senior Laravel Developer'),
     new OA\Property(property: 'company', ref: '#/components/schemas/CompanyBrief'),
     new OA\Property(property: 'category', type: 'string', example: 'php'),
+    new OA\Property(property: 'bank', nullable: true, description: 'Банк вакансии — логотип в ленте и на карте', properties: [
+        new OA\Property(property: 'slug', type: 'string', example: 'nbu'),
+        new OA\Property(property: 'name', type: 'string', example: 'НБУ'),
+        new OA\Property(property: 'full_name', type: 'string'),
+        new OA\Property(property: 'logo', type: 'string', example: 'nbu.png'),
+        new OA\Property(property: 'color', type: 'string', example: '#1c4a8f'),
+    ], type: 'object'),
     new OA\Property(property: 'experience_level', type: 'string', enum: ['intern', 'junior', 'mid', 'senior', 'lead', 'manager']),
     new OA\Property(property: 'work_mode', type: 'string', enum: ['office', 'hybrid', 'remote']),
     new OA\Property(property: 'work_type', type: 'string', enum: ['full_time', 'part_time', 'practice', 'freelance']),
@@ -95,6 +102,13 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'is_featured', type: 'boolean'),
     new OA\Property(property: 'is_bookmarked', type: 'boolean'),
     new OA\Property(property: 'published_at', type: 'string', format: 'date-time', nullable: true),
+    new OA\Property(property: 'my_application', nullable: true, description: 'Есть, если вошедший кандидат уже откликался — страница показывает «вы откликнулись»', properties: [
+        new OA\Property(property: 'id', type: 'integer'),
+        new OA\Property(property: 'status', type: 'string', enum: ['sent', 'viewed', 'invited', 'rejected', 'withdrawn']),
+        new OA\Property(property: 'conversation_id', type: 'integer', nullable: true),
+        new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
+    ], type: 'object'),
+    new OA\Property(property: 'screening_questions', type: 'array', description: 'Вопросы отбора для формы отклика', items: new OA\Items(ref: '#/components/schemas/ScreeningQuestion')),
     new OA\Property(property: 'details', description: 'Подробности вакансии', properties: [
         new OA\Property(property: 'responsibilities', type: 'string', nullable: true),
         new OA\Property(property: 'requirements', type: 'string', nullable: true),
@@ -133,6 +147,8 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(schema: 'Facets', description: 'Каждый фасет считается со всеми фильтрами, кроме своего', properties: [
     new OA\Property(property: 'total', type: 'integer', example: 2823),
     new OA\Property(property: 'with_salary', type: 'integer', example: 2306),
+    new OA\Property(property: 'bank', type: 'object', example: ['nbu' => 91, 'sqb' => 87],
+        additionalProperties: new OA\AdditionalProperties(type: 'integer')),
     new OA\Property(property: 'category', type: 'object', example: ['javascript' => 315, 'banking' => 111],
         additionalProperties: new OA\AdditionalProperties(type: 'integer')),
     new OA\Property(property: 'region', type: 'object', example: ['UZ-TK' => 1415, 'UZ-SA' => 236],
@@ -153,6 +169,7 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'lng', type: 'number', example: 69.2874),
     new OA\Property(property: 'count', type: 'integer', example: 164),
     new OA\Property(property: 'category', type: 'string', nullable: true, description: 'Самая частая категория в кластере', example: 'javascript'),
+    new OA\Property(property: 'bank', type: 'string', nullable: true, description: 'Самый частый банк в кластере', example: 'nbu'),
     new OA\Property(property: 'sample', type: 'array', description: 'До 5 public_id', items: new OA\Items(type: 'string', format: 'uuid')),
 ])]
 #[OA\Schema(schema: 'MapOffer', properties: [
@@ -161,6 +178,8 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'title', type: 'string'),
     new OA\Property(property: 'company', type: 'string'),
     new OA\Property(property: 'category', type: 'string', description: 'slug категории — иконка на карте', example: 'banking'),
+    new OA\Property(property: 'bank', type: 'string', nullable: true, description: 'slug банка — логотип маркера', example: 'nbu'),
+    new OA\Property(property: 'bank_color', type: 'string', nullable: true, example: '#1c4a8f'),
     new OA\Property(property: 'lat', type: 'number'),
     new OA\Property(property: 'lng', type: 'number'),
     new OA\Property(property: 'salary_min_uzs', type: 'integer', nullable: true),

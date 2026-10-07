@@ -84,6 +84,10 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'email', type: 'string', format: 'email'),
     new OA\Property(property: 'phone', type: 'string', nullable: true),
     new OA\Property(property: 'cover_letter', type: 'string', nullable: true),
+    new OA\Property(property: 'public_status', type: 'string', enum: ['sent', 'viewed', 'invited', 'rejected', 'withdrawn'],
+        description: 'Что показывать кандидату: внутренние этапы воронки сюда не попадают'),
+    new OA\Property(property: 'conversation_id', type: 'integer', nullable: true, description: 'Ветка чата по этому отклику'),
+    new OA\Property(property: 'screening_answers', type: 'object', nullable: true, description: 'Ответы на вопросы отбора, видны работодателю', example: ['a1b2c3' => 'yes']),
     new OA\Property(property: 'expected_salary', type: 'number', nullable: true),
     new OA\Property(property: 'expected_currency', type: 'string', nullable: true),
     new OA\Property(property: 'cv', nullable: true, allOf: [

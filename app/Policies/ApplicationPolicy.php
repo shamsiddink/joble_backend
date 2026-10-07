@@ -10,7 +10,11 @@ class ApplicationPolicy
     /** Рекрутер компании, разместившей вакансию. */
     public function review(User $user, Application $application): bool
     {
-        return $user->is_admin || $user->isMemberOf($application->offer->company_id);
+        // Вакансия читается без скоупа рабочего пространства: отклик мог прийти
+        // в вакансию другого пространства, а право даёт членство в компании
+        $companyId = $application->offer()->withoutGlobalScope('tenant')->value('company_id');
+
+        return $user->is_admin || ($companyId !== null && $user->isMemberOf($companyId));
     }
 
     /** Отозвать может только сам кандидат. */

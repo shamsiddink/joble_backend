@@ -10,11 +10,12 @@ class OfferMapRequest extends OfferFilterRequest
             'bbox' => ['nullable', 'string', 'regex:/^-?\d+(\.\d+)?(,-?\d+(\.\d+)?){3}$/'],
             'zoom' => ['nullable', 'integer', 'min:0', 'max:22'],
             'limit' => ['nullable', 'integer', 'min:50', 'max:2000'],
+            'fields' => ['nullable', 'in:full,minimal'],
         ]);
     }
 
     public function filters(): array
     {
-        return collect(parent::filters())->except(['zoom', 'limit', 'sort'])->all();
+        return collect(parent::filters())->except(['zoom', 'limit', 'fields', 'sort'])->all();
     }
 }

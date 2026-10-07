@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Enums\ApplicationStatus;
 use App\Enums\ApplyMethod;
 use App\Models\Application;
+use App\Actions\AttachGoStaffCvToApplication;
+use App\Services\ChatService;
 use App\Models\Offer;
 use App\Models\Resume;
 use App\Models\User;
@@ -18,6 +20,7 @@ use Illuminate\Validation\ValidationException;
 class ApplicationService
 {
     public function __construct(
+        private readonly ChatService $chat,
         private readonly FileStorage $files,
         private readonly OfferStats $stats,
     ) {}
@@ -45,9 +48,12 @@ class ApplicationService
             $resume = isset($data['resume_id'])
                 ? Resume::where('public_id', $data['resume_id'])->first()
                 : null;
-            $cvFileId = $cv
-                ? $this->files->store($cv, $user, 'cv')->id
-                : ($resume?->cv_file_id ?? $user?->candidateProfile?->cv_file_id);
+            // Приоритет: загруженный файл → снимок CV GoStaff → резюме → профиль
+            $cvFileId = match (true) {
+                $cv !== null => $this->files->store($cv, $user, 'cv')->id,
+                isset($data['gostaff_cv_id']) => app(AttachGoStaffCvToApplication::class)($user, (string) $data['gostaff_cv_id'])->id,
+                default => $resume?->cv_file_id ?? $user?->candidateProfile?->cv_file_id,
+            };
 
             $application = $offer->applications()->create([
                 'user_id' => $user?->id,
@@ -56,6 +62,10 @@ class ApplicationService
                 'phone' => $data['phone'] ?? $user?->phone,
                 'cv_file_id' => $cvFileId,
                 'resume_id' => $resume?->id,
+                'anonymous' => (bool) ($data['anonymous'] ?? $user?->candidateProfile?->anonymous ?? false),
+                'screening_answers' => isset($data['screening_answers'])
+                    ? json_decode((string) $data['screening_answers'], true)
+                    : null,
                 'cover_letter' => $data['cover_letter'] ?? null,
                 'expected_salary' => $data['expected_salary'] ?? null,
                 'expected_currency' => isset($data['expected_salary']) ? strtoupper($data['expected_currency'] ?? 'UZS') : null,
@@ -69,6 +79,9 @@ class ApplicationService
 
         $this->stats->hit($offer->id, 'apply_clicks');
         Notification::send($offer->company->members, new NewApplicationReceived($application));
+
+        // Ветка чата заводится сразу: работодатель отвечает прямо из кабинета
+        $this->chat->applicationCreated($application);
 
         return $application;
     }
@@ -97,6 +110,11 @@ class ApplicationService
         // Кандидату сообщаем только о смене статуса, не о внутренних комментариях
         if ($from !== $to && $to !== ApplicationStatus::Viewed) {
             $application->user?->notify(new ApplicationStatusChanged($application, $from));
+        }
+
+        // История статусов видна кандидату системными сообщениями в чате
+        if ($from !== $to) {
+            $this->chat->statusChanged($application, $to->value);
         }
 
         return $application;

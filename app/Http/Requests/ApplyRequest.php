@@ -9,6 +9,11 @@ class ApplyRequest extends FormRequest
 {
     protected function prepareForValidation(): void
     {
+        // В multipart всё приходит строками: "1", "true", "on" должны стать булевым
+        if ($this->has('anonymous')) {
+            $this->merge(['anonymous' => filter_var($this->input('anonymous'), FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) ?? $this->input('anonymous')]);
+        }
+
         if ($this->filled('expected_currency')) {
             $this->merge(['expected_currency' => strtoupper((string) $this->input('expected_currency'))]);
         }
@@ -18,7 +23,8 @@ class ApplyRequest extends FormRequest
     {
         $guest = $this->user('sanctum') === null;
         // Файл не нужен, если выбрано резюме или оно уже есть в профиле
-        $cvRequired = ! $this->filled('resume_id') && ! $this->hasAny(['resume_id'])
+        // Файл не нужен, если выбрано резюме, CV GoStaff или оно уже есть в профиле
+        $cvRequired = ! $this->filled('resume_id') && ! $this->filled('gostaff_cv_id')
             && ($guest || $this->user('sanctum')?->candidateProfile?->cv_file_id === null);
 
         return [
@@ -29,6 +35,11 @@ class ApplyRequest extends FormRequest
             'expected_salary' => ['nullable', 'numeric', 'min:0'],
             'expected_currency' => ['nullable', 'string', 'exists:currencies,code'],
             'resume_id' => ['nullable', 'uuid', 'exists:resumes,public_id'],
+            'gostaff_cv_id' => ['nullable', 'uuid'],
+            // Анонимный отклик: имя и контакты работодатель увидит после согласия кандидата
+            'anonymous' => ['nullable', 'boolean'],
+            // Ответы на вопросы отбора приходят JSON-строкой в multipart
+            'screening_answers' => ['nullable', 'json'],
             'cv' => [$cvRequired ? 'required' : 'nullable', 'file',
                 'mimes:'.implode(',', config('jobflow.cv_mimes')), 'max:'.config('jobflow.cv_max_kb')],
         ];

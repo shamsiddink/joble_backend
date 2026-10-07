@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Cache\Cached;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -38,5 +39,9 @@ class OfferIndexer
     {
         DB::statement('REFRESH MATERIALIZED VIEW CONCURRENTLY mv_category_counts');
         DB::statement('REFRESH MATERIALIZED VIEW CONCURRENTLY mv_region_counts');
+        DB::statement('REFRESH MATERIALIZED VIEW CONCURRENTLY mv_bank_counts');
+
+        // Счётчики попадают в ленты категорий и банков — их кэш тоже устарел
+        Cached::flush(Cached::DICTIONARIES, Cached::BANKS, Cached::FACETS);
     }
 }

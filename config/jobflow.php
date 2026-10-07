@@ -32,6 +32,28 @@ return [
     // Кэш счётчиков фасетов (секунды)
     'facets_cache_ttl' => 60,
 
+    /*
+    | Сроки кэша в секундах. 0 отключает кэш конкретного блока.
+    | Ключи живут в Redis по группам (см. App\Support\Cache\Cached) и сбрасываются
+    | наблюдателями моделей, поэтому сроки можно держать длинными.
+    */
+    'cache' => [
+        'dictionaries' => env('JOBFLOW_CACHE_DICTIONARIES', 3600),
+        'banks' => env('JOBFLOW_CACHE_BANKS', 900),
+        'companies' => env('JOBFLOW_CACHE_COMPANIES', 300),
+        'facets' => env('JOBFLOW_CACHE_FACETS', 180),
+        'map' => env('JOBFLOW_CACHE_MAP', 180),
+        'offer' => env('JOBFLOW_CACHE_OFFER', 300),
+        'feed' => env('JOBFLOW_CACHE_FEED', 60),
+    ],
+
+    // Адрес фронтенда: письма со сбросом пароля ведут туда
+    'site_url' => env('JOBFLOW_SITE_URL', 'http://localhost:3000'),
+
+    // Основной домен площадки: поддомен acme.jobflow.uz выбирает рабочее пространство.
+    // Пусто — пространство выбирается только заголовком X-Tenant.
+    'tenant_domain' => env('JOBFLOW_TENANT_DOMAIN'),
+
     // PostGIS: geography-колонки и GIST-индексы для карты.
     // false — карта работает на обычных lat/lng (btree), расширение не требуется.
     'postgis' => filter_var(env('JOBFLOW_POSTGIS', true), FILTER_VALIDATE_BOOL),

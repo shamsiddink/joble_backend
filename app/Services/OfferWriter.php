@@ -30,6 +30,8 @@ class OfferWriter
         return DB::transaction(function () use ($company, $author, $data) {
             $offer = new Offer($this->attributes($data));
             $offer->company()->associate($company);
+            // Банк берём у компании: лента направлений фильтрует вакансии по нему
+            $offer->bank_id = $company->bank_id;
             $offer->created_by = $author->id;
             $offer->status = OfferStatus::Draft;
             $offer->slug = $this->slug($data['title'], $company);
@@ -65,6 +67,7 @@ class OfferWriter
 
     private function attributes(array $data): array
     {
+        // Флаг «в топе» держим в актуальном состоянии вместе с featured_until
         $attrs = Arr::only($data, [
             'title', 'description', 'experience_level', 'work_mode', 'work_type',
             'apply_method', 'apply_url', 'apply_email',
@@ -73,6 +76,10 @@ class OfferWriter
             'work_schedule', 'hours_per_week', 'probation_months', 'vacancies_count', 'team_size',
             'education_level', 'travel_required', 'accepts_students', 'accepts_disabled',
         ]);
+
+        if (array_key_exists('featured_until', $data)) {
+            $attrs['is_featured'] = $data['featured_until'] !== null && $data['featured_until'] > now();
+        }
 
         if (isset($data['category'])) {
             $attrs['category_id'] = Category::where('slug', $data['category'])->value('id');

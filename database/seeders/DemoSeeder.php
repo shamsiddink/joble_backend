@@ -20,12 +20,6 @@ class DemoSeeder extends Seeder
 {
     private const OFFERS = 3000;
 
-    private const COMPANIES = [
-        'Registan Labs', 'Amudarya Tech', 'Chorsu Systems', 'Oqsaroy Digital', 'Zarafshan Cloud', 'Navruz Apps',
-        'Afrosiyob AI', 'Tumaris Software', 'Khiva Code', 'Bukhara Bytes', 'Chimgan Dev', 'Sayhun Soft',
-        'Nurota Analytics', 'Kokand Labs', 'Termez Tech', 'Aral Studio', 'Qizilqum Systems', 'Mirzo Pay',
-        'Sarbon Fintech', 'Yashnobod Games', 'Ulugbek Research', 'Kamalak Commerce', 'Shosh Logistics', 'Boysun Bank Tech',
-    ];
 
     // Вес города при распределении вакансий
     private const CITY_WEIGHTS = [
@@ -128,27 +122,36 @@ class DemoSeeder extends Seeder
         return $ids;
     }
 
-    /** @return list<int> */
+    /**
+     * Компании площадки — банки из BankSeeder: у каждого своя компания и свои вакансии.
+     *
+     * @return list<int>
+     */
     private function companies(int $employerId, array $tenantIds): array
     {
+        $banks = DB::table('banks')->orderBy('sort')->get()->keyBy('slug');
         $ids = [];
-        foreach (self::COMPANIES as $i => $name) {
+
+        foreach (BankSeeder::BANKS as $index => [$slug, , $fullName, , , , , , $companySlug]) {
+            $bank = $banks[$slug] ?? null;
+
             $ids[] = DB::table('companies')->insertGetId([
-                // Первые три компании — в пространстве работодателя, остальные во втором
-                'tenant_id' => $i < 3 ? $tenantIds[0] : $tenantIds[1],
-                'slug' => Str::slug($name),
-                'name' => $name,
-                'legal_name' => "\"{$name}\" MChJ",
-                'website' => 'https://'.Str::slug($name, '').'.example.uz',
-                'description' => "{$name} — вымышленная компания для демо-данных jobflow.uz.",
-                'size_range' => ['11-50', '51-200', '201-1000', '1000+'][$i % 4],
+                // Первые три банка — в пространстве работодателя, остальные во втором
+                'tenant_id' => $index < 3 ? $tenantIds[0] : $tenantIds[1],
+                'bank_id' => $bank?->id,
+                'slug' => $companySlug,
+                'name' => $fullName,
+                'legal_name' => $fullName,
+                'website' => null,
+                'description' => "{$fullName} — вакансии ИТ-направления в ленте площадки.",
+                'size_range' => ['201-1000', '1000+', '1000+', '51-200'][$index % 4],
                 'status' => 'active',
-                'verified_at' => $i % 3 === 0 ? now() : null,
+                'verified_at' => now(),
                 'created_at' => now(), 'updated_at' => now(),
             ]);
         }
 
-        // employer@jobflow.uz владеет первыми тремя компаниями
+        // employer@jobflow.uz управляет первыми тремя банками
         foreach (array_slice($ids, 0, 3) as $companyId) {
             DB::table('company_members')->insert(['company_id' => $companyId, 'user_id' => $employerId, 'role' => 'owner']);
         }
@@ -159,6 +162,7 @@ class DemoSeeder extends Seeder
     private function offers(array $companyIds, int $employerId): void
     {
         $tenantByCompany = DB::table('companies')->pluck('tenant_id', 'id');
+        $bankByCompany = DB::table('companies')->pluck('bank_id', 'id');
         $categories = DB::table('categories')->pluck('id', 'slug');
         $skillsByCategory = DB::table('skills')->get()->groupBy('category_id');
         $types = DB::table('employment_types')->pluck('id', 'code');
@@ -190,6 +194,7 @@ class DemoSeeder extends Seeder
             $offers[] = [
                 'id' => $nextId,
                 'tenant_id' => $tenantByCompany[$companyId] ?? null,
+                'bank_id' => $bankByCompany[$companyId] ?? null,
                 // Подробности вакансии
                 'responsibilities' => "- Разработка и поддержка сервисов\n- Код-ревью\n- Участие в архитектурных решениях",
                 'requirements' => "- Опыт от ".($level === 'intern' ? '0' : ($level === 'junior' ? '1' : '3'))." лет\n- Уверенное знание стека\n- Умение писать тесты",
@@ -207,7 +212,7 @@ class DemoSeeder extends Seeder
                 'accepts_students' => $level === 'intern',
                 'accepts_disabled' => $n % 5 === 0,
                 'public_id' => (string) Str::uuid7($publishedAt),
-                'slug' => Str::limit(Str::slug($title.' '.self::COMPANIES[array_search($companyId, $companyIds, true)]), 190, ''),
+                'slug' => Str::limit(Str::slug($title.' '.BankSeeder::BANKS[array_search($companyId, $companyIds, true)][2]), 190, ''),
                 'company_id' => $companyId,
                 'category_id' => $categories[$category],
                 'created_by' => $employerId,

@@ -26,9 +26,11 @@ MD
 #[OA\Server(url: L5_SWAGGER_CONST_HOST.'/api/v1', description: 'API v1')]
 #[OA\SecurityScheme(securityScheme: 'bearerAuth', type: 'http', scheme: 'bearer', description: 'Токен из /auth/login')]
 #[OA\Tag(name: 'Auth', description: 'Регистрация, вход, текущий пользователь')]
+#[OA\Tag(name: 'Banks', description: 'Банки Узбекистана: лента направлений и профиль банка')]
 #[OA\Tag(name: 'Dictionaries', description: 'Категории, регионы, навыки, валюты, тарифы')]
 #[OA\Tag(name: 'Offers', description: 'Публичная лента вакансий, фасеты, карта, отклик')]
 #[OA\Tag(name: 'Companies', description: 'Публичные страницы компаний')]
+#[OA\Tag(name: 'Chat', description: 'Переписка работодателя и кандидата по отклику, уведомления браузера')]
 #[OA\Tag(name: 'Candidate', description: 'Кабинет кандидата: профиль, закладки, отклики, подписки, уведомления')]
 #[OA\Tag(name: 'Employer: companies', description: 'Компании работодателя и их участники')]
 #[OA\Tag(name: 'Employer: offers', description: 'Вакансии работодателя: создание, правка, статусы, статистика')]
@@ -37,5 +39,6 @@ MD
 #[OA\Tag(name: 'Resumes', description: 'Конструктор резюме кандидата и публичные резюме')]
 #[OA\Tag(name: 'Workspaces', description: 'Мультитенантность: рабочие пространства работодателя и их участники')]
 #[OA\Tag(name: 'Employer: resumes', description: 'Поиск кандидатов по базе резюме')]
+#[OA\Tag(name: 'Employer: billing', description: 'Подписка работодателя: тарифы, счета, отмена')]
 #[OA\Tag(name: 'Admin', description: 'Модерация и аудит (только is_admin)')]
 class ApiSpec {}

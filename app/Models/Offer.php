@@ -47,7 +47,9 @@ class Offer extends Model
             'benefits' => 'array',
             'languages' => 'array',
             'interview_steps' => 'array',
+            'screening_questions' => 'array',
             'accepts_students' => 'boolean',
+            'is_featured' => 'boolean',
             'accepts_disabled' => 'boolean',
             'salary_min_uzs' => 'integer',
             'salary_max_uzs' => 'integer',
@@ -68,6 +70,11 @@ class Offer extends Model
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    public function bank(): BelongsTo
+    {
+        return $this->belongsTo(Bank::class);
     }
 
     public function category(): BelongsTo

@@ -10,6 +10,8 @@ use OpenApi\Attributes as OA;
  */
 #[OA\Parameter(parameter: 'FilterQ', name: 'q', in: 'query', description: 'Поиск по названию, компании, навыкам и описанию (префиксный: «pyth» найдёт Python)',
     schema: new OA\Schema(type: 'string', maxLength: 100), example: 'laravel')]
+#[OA\Parameter(parameter: 'FilterBank', name: 'bank[]', in: 'query', description: 'Банки (slug из GET /banks); можно несколько или через запятую',
+    schema: new OA\Schema(type: 'array', maxItems: 10, items: new OA\Items(type: 'string')), explode: true, example: ['nbu'])]
 #[OA\Parameter(parameter: 'FilterCategory', name: 'category', in: 'query', description: 'slug категории (GET /categories)',
     schema: new OA\Schema(type: 'string'), example: 'banking')]
 #[OA\Parameter(parameter: 'FilterRegion', name: 'region', in: 'query', description: 'Код региона ISO 3166-2 (GET /regions)',

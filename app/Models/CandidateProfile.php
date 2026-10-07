@@ -20,6 +20,8 @@ class CandidateProfile extends Model
     protected function casts(): array
     {
         return [
+            'anonymous' => 'boolean',
+            'hidden_banks' => 'array',
             'experience_level' => ExperienceLevel::class,
             'desired_salary' => 'decimal:2',
             'open_to_remote' => 'boolean',

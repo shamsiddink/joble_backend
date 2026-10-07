@@ -15,7 +15,7 @@ class ApplicationController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $page = $request->user()->applications()
-            ->with(['offer.company', 'cv', 'events'])
+            ->with(['offer.company', 'cv', 'events', 'conversation'])
             ->latest()
             ->paginate($request->integer('per_page', config('jobflow.per_page')));
 
@@ -29,5 +29,17 @@ class ApplicationController extends Controller
         $service->withdraw($application, $request->user());
 
         return new ApplicationResource($application->load(['offer.company', 'cv', 'events']));
+    }
+
+    /** Кандидат открывает имя и контакты работодателю по анонимному отклику. */
+    public function reveal(Request $request, Application $application): ApplicationResource
+    {
+        abort_unless($application->user_id === $request->user()->id, 404);
+
+        if ($application->revealed_at === null) {
+            $application->forceFill(['revealed_at' => now()])->save();
+        }
+
+        return new ApplicationResource($application->load(['offer.company', 'events']));
     }
 }

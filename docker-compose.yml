@@ -1,0 +1,154 @@
+# Полный стек API: `docker compose up -d --build` → http://localhost:8080
+name: jobflow
+
+services:
+  db:
+    restart: unless-stopped
+    image: postgis/postgis:16-3.4-alpine
+    # По умолчанию Docker даёт контейнеру 64 МБ /dev/shm. Параллельные запросы
+    # PostgreSQL кладут туда рабочие буферы и падают с «Disk full: could not
+    # resize shared memory segment» — на 200 тысячах вакансий это ловится сразу.
+    shm_size: ${DB_SHM_SIZE:-1gb}
+    # Значения по умолчанию рассчитаны на 100 соединений и 128 МБ буферов —
+    # для нагрузочных прогонов этого мало
+    command:
+      - postgres
+      - -c
+      - max_connections=${DB_MAX_CONNECTIONS:-200}
+      - -c
+      - shared_buffers=${DB_SHARED_BUFFERS:-256MB}
+      - -c
+      - effective_cache_size=${DB_EFFECTIVE_CACHE:-768MB}
+      - -c
+      - work_mem=${DB_WORK_MEM:-8MB}
+      - -c
+      - random_page_cost=1.1
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-jobflow}
+      POSTGRES_USER: ${DB_USERNAME:-jobflow}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-jobflow} -d ${DB_DATABASE:-jobflow}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # Порт наружу нужен только для подключения клиентом вроде DBeaver
+    ports:
+      - "${DB_EXPOSED_PORT:-55432}:5432"
+
+  redis:
+    restart: unless-stopped
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "no", "--save", "", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    restart: unless-stopped
+    build: &build
+      context: .
+      # Прокси и зеркала для корпоративного контура: значения берутся из окружения хоста
+      # или из файла .env рядом с docker-compose.yml
+      args:
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1}
+        # Зеркало Debian, если наружу пускает только внутреннее
+        APT_MIRROR: ${APT_MIRROR:-}
+        # Базовый образ можно подменить на тот, где расширения уже собраны
+        BASE_IMAGE: ${BASE_IMAGE:-php:8.3-fpm}
+        INSTALL_PHPREDIS: ${INSTALL_PHPREDIS:-true}
+        # Прокси режет deb.debian.org/debian-security — ставим пакеты только из main
+        APT_SKIP_SECURITY: ${APT_SKIP_SECURITY:-true}
+        APT_SECURITY_MIRROR: ${APT_SECURITY_MIRROR:-}
+        COMPOSER_MIRROR: ${COMPOSER_MIRROR:-}
+        COMPOSER_INSECURE: ${COMPOSER_INSECURE:-false}
+        # remote — composer install при сборке; local — взять готовую папку vendor
+        VENDOR_SOURCE: ${VENDOR_SOURCE:-remote}
+    environment: &app-env
+      # Прокси нужен и в рантайме: курсы ЦБ тянутся наружу
+      HTTP_PROXY: ${HTTP_PROXY:-}
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,db,redis,app,nginx}
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      # Откуда фронт ходит в API: * локально, список доменов на проде
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-*}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-jobflow}
+      DB_USERNAME: ${DB_USERNAME:-jobflow}
+      DB_PASSWORD: ${DB_PASSWORD:-secret}
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      # phpredis ставится в образ через pecl; для predis укажите REDIS_CLIENT=predis
+      REDIS_CLIENT: ${REDIS_CLIENT:-phpredis}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      REDIS_CACHE_DB: 1
+      JOBFLOW_POSTGIS: ${JOBFLOW_POSTGIS:-true}
+      SEED_DEMO: ${SEED_DEMO:-true}
+      # Сколько вакансий сгенерировать для нагрузочной проверки при первом старте.
+      # Пусто или 0 — не генерировать. Повторно не запускается: маркер в storage.
+      STRESS_OFFERS: ${STRESS_OFFERS:-}
+      # Рабочие процессы php-fpm: в базовом образе их всего 5
+      PHP_FPM_MAX_CHILDREN: ${PHP_FPM_MAX_CHILDREN:-12}
+      PHP_FPM_START_SERVERS: ${PHP_FPM_START_SERVERS:-4}
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  nginx:
+    restart: unless-stopped
+    image: nginx:1.27-alpine
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - nginx-cache:/var/cache/nginx
+      - ./public:/var/www/html/public:ro
+      - storage:/var/www/html/storage
+    depends_on:
+      - app
+
+  # Отклики, уведомления и рассылки подписок обрабатываются очередью
+  queue:
+    restart: unless-stopped
+    build: *build
+    environment: *app-env
+    volumes:
+      - storage:/var/www/html/storage
+    command: ["php", "artisan", "queue:work", "--tries=3", "--max-time=3600"]
+    depends_on:
+      app:
+        condition: service_started
+
+  # Курсы ЦБ, снятие с публикации, счётчики, сброс статистики, прогрев кэша
+  scheduler:
+    restart: unless-stopped
+    build: *build
+    environment: *app-env
+    volumes:
+      - storage:/var/www/html/storage
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      app:
+        condition: service_started
+
+volumes:
+  db-data:
+  storage:
+  nginx-cache:

@@ -9,6 +9,10 @@ Schedule::command('rates:fetch')->dailyAt('09:30')->timezone('Asia/Tashkent')->w
 Schedule::command('offers:expire')->hourly()->withoutOverlapping();
 
 // Счётчики категорий/регионов (материализованные представления)
+Schedule::command('stats:flush')->everyMinute()->withoutOverlapping();
+
+Schedule::command('cache:warm')->hourly()->runInBackground();
+
 Schedule::command('stats:refresh')->everyFiveMinutes()->withoutOverlapping();
 
 // Подписки на поиск (job alerts)

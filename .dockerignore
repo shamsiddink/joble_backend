@@ -1,0 +1,19 @@
+.git
+.github
+# vendor не исключаем: при VENDOR_SOURCE=local он копируется в образ.
+# Если собираете с packagist, папка всё равно перезаписывается слоем зависимостей.
+node_modules
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/private/cv
+storage/app/private/logos
+storage/api-docs/*.json
+.env
+.env.local
+composer.local.json
+composer.local.lock
+Dockerfile
+docker-compose.yml
+*.zip

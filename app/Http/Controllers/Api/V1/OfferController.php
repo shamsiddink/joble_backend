@@ -10,6 +10,7 @@ use App\Http\Resources\OfferResource;
 use App\Models\Offer;
 use App\Services\OfferSearch;
 use App\Services\OfferStats;
+use App\Support\Cache\Cached;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -18,16 +19,42 @@ use Illuminate\Support\Facades\DB;
 
 class OfferController extends Controller
 {
-    public const CARD_RELATIONS = ['company', 'category', 'locations.city', 'skills', 'salaries.employmentType'];
+    public const CARD_RELATIONS = ['company', 'category', 'bank', 'locations.city', 'skills', 'salaries.employmentType'];
 
     public function index(OfferFilterRequest $request, OfferSearch $search): AnonymousResourceCollection
     {
         $filters = $request->filters();
+        $perPage = $request->integer('per_page', config('jobflow.per_page'));
 
-        $page = $search->sort($search->query($filters), $filters)
-            ->with(self::CARD_RELATIONS)
-            ->paginate($request->integer('per_page', config('jobflow.per_page')))
-            ->withQueryString();
+        // ?paginate=cursor — выдача по курсору: без COUNT(*) и без перебора предыдущих страниц,
+        // подходит для бесконечной прокрутки. По умолчанию остаётся привычная постраничная выдача.
+        $byCursor = $request->query('paginate') === 'cursor';
+
+        $load = fn () => $byCursor
+            ? $search->sort($search->query($filters), $filters)
+                ->with(self::CARD_RELATIONS)
+                ->cursorPaginate($perPage)
+                ->withQueryString()
+            : $search->paginateWithCachedTotal($filters, $perPage, $request->integer('page', 1), self::CARD_RELATIONS)
+                ->withQueryString();
+
+        // Гостю страница ленты одинаковая, поэтому её кэшируем;
+        // авторизованному дорисовываются закладки, для него берём свежую выборку
+        $page = $request->user()
+            ? $load()
+            : Cached::remember(
+                Cached::OFFERS,
+                Cached::key('feed', $filters + [
+                    'page' => $request->integer('page', 1),
+                    'cursor' => $request->query('cursor'),
+                    'mode' => $byCursor ? 'cursor' : 'page',
+                    'per_page' => $perPage,
+                    'locale' => app()->getLocale(),
+                    'currency' => OfferCardResource::displayCurrency($request),
+                ]),
+                Cached::ttl('feed'),
+                $load,
+            );
 
         $this->markBookmarks($request, $page->getCollection());
 
@@ -44,7 +71,7 @@ class OfferController extends Controller
     {
         $zoom = $request->filled('zoom') ? $request->integer('zoom') : null;
         $limit = $request->integer('limit', 2000);
-        $points = $search->mapPoints($request->filters(), $zoom, $limit);
+        $points = $search->mapPoints($request->filters(), $zoom, $limit, $request->query('fields') === 'minimal');
 
         return response()->json([
             'data' => $points,
@@ -61,7 +88,13 @@ class OfferController extends Controller
     {
         abort_unless($offer->isPublished(), 404);
 
-        $offer->load([...self::CARD_RELATIONS, 'locations.city.region', 'salaries.employmentType']);
+        // Тело вакансии меняется редко — держим загруженную модель со связями в кэше
+        $offer = Cached::remember(
+            Cached::OFFERS,
+            Cached::key('offer', ['id' => $offer->public_id, 'locale' => app()->getLocale()]),
+            Cached::ttl('offer'),
+            fn () => $offer->load([...self::CARD_RELATIONS, 'locations.city.region', 'salaries.employmentType']),
+        );
         $this->markBookmarks($request, collect([$offer]));
 
         // Просмотр считаем после отправки ответа

@@ -15,7 +15,7 @@ use Illuminate\Validation\Rule;
  */
 class OfferFilterRequest extends FormRequest
 {
-    private const LIST_FIELDS = ['work_mode', 'experience', 'work_type', 'employment_type', 'skills'];
+    private const LIST_FIELDS = ['work_mode', 'experience', 'work_type', 'employment_type', 'skills', 'bank'];
 
     protected function prepareForValidation(): void
     {
@@ -41,6 +41,8 @@ class OfferFilterRequest extends FormRequest
         return [
             'q' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', 'string', 'exists:categories,slug'],
+            'bank' => ['nullable', 'array', 'max:10'],
+            'bank.*' => ['string', 'exists:banks,slug'],
             'region' => ['nullable', 'string', 'exists:regions,code'],
             'city' => ['nullable', 'string', 'exists:cities,slug'],
             'company' => ['nullable', 'string', 'max:80'],

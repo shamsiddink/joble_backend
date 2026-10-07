@@ -46,6 +46,11 @@ class User extends Authenticatable
         return $this->belongsToMany(Tenant::class, 'tenant_members')->withPivot('role', 'created_at');
     }
 
+    public function cvs(): HasMany
+    {
+        return $this->hasMany(Cv::class);
+    }
+
     public function resumes(): HasMany
     {
         return $this->hasMany(Resume::class);

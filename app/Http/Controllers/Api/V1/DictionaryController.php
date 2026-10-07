@@ -21,6 +21,7 @@ use App\Services\CurrencyConverter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Support\Cache\Cached;
 use Illuminate\Support\Facades\DB;
 
 class DictionaryController extends Controller
@@ -28,12 +29,17 @@ class DictionaryController extends Controller
     /** Лента категорий со счётчиками (из mv_category_counts). */
     public function categories(): AnonymousResourceCollection
     {
-        $categories = Category::query()
+        $categories = Cached::remember(
+            Cached::DICTIONARIES,
+            Cached::key('categories', ['locale' => app()->getLocale()]),
+            Cached::ttl('dictionaries'),
+            fn () => Category::query()
             ->where('is_active', true)
             ->leftJoin('mv_category_counts as mv', 'mv.category_id', '=', 'categories.id')
             ->select('categories.*', DB::raw('coalesce(mv.offers, 0) as offers_count'))
             ->orderBy('sort')
-            ->get();
+            ->get(),
+        );
 
         return CategoryResource::collection($categories)
             ->additional(['meta' => ['total_offers' => (int) $categories->sum('offers_count')]]);
@@ -42,12 +48,17 @@ class DictionaryController extends Controller
     /** 14 регионов с городами и счётчиками для карты. */
     public function regions(): AnonymousResourceCollection
     {
-        $regions = Region::query()
+        $regions = Cached::remember(
+            Cached::DICTIONARIES,
+            Cached::key('regions', ['locale' => app()->getLocale()]),
+            Cached::ttl('dictionaries'),
+            fn () => Region::query()
             ->with('cities')
             ->leftJoin('mv_region_counts as mv', 'mv.region_id', '=', 'regions.id')
             ->select('regions.*', DB::raw('coalesce(mv.offers, 0) as offers_count'))
             ->orderBy('sort')
-            ->get();
+            ->get(),
+        );
 
         return RegionResource::collection($regions);
     }
@@ -80,7 +91,12 @@ class DictionaryController extends Controller
     {
         $enum = fn (string $class) => array_map(fn ($case) => $case->value, $class::cases());
 
-        return response()->json(['data' => [
+        // Курсы валют обновляются раз в сутки — держим ответ в кэше целиком
+        $data = Cached::remember(
+            Cached::DICTIONARIES,
+            Cached::key('dictionaries', ['locale' => app()->getLocale()]),
+            Cached::ttl('dictionaries'),
+            fn () => [
             'experience_levels' => $enum(ExperienceLevel::class),
             'work_modes' => $enum(WorkMode::class),
             'work_types' => $enum(WorkType::class),
@@ -96,11 +112,21 @@ class DictionaryController extends Controller
                     'rate_to_uzs' => $fx->rates()[trim($c->code)] ?? null,
                 ]),
             'rates_date' => DB::table('exchange_rates')->max('rate_date'),
-        ]]);
+            ],
+        );
+
+        return response()->json(['data' => $data]);
     }
 
     public function plans(): AnonymousResourceCollection
     {
-        return PricingPlanResource::collection(PricingPlan::where('is_active', true)->orderBy('price_uzs')->get());
+        $plans = Cached::remember(
+            Cached::DICTIONARIES,
+            Cached::key('plans', ['locale' => app()->getLocale()]),
+            Cached::ttl('dictionaries'),
+            fn () => PricingPlan::where('is_active', true)->orderBy('price_uzs')->get(),
+        );
+
+        return PricingPlanResource::collection($plans);
     }
 }

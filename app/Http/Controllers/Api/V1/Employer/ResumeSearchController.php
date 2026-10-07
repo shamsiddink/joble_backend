@@ -7,7 +7,9 @@ use App\Enums\ResumeVisibility;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ResumeCardResource;
 use App\Http\Resources\ResumeResource;
+use App\Models\Company;
 use App\Models\Resume;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -54,10 +56,25 @@ class ResumeSearchController extends Controller
         return new ResumeResource($resume->load(['category', 'city', 'experiences', 'educations', 'languages', 'skills', 'cv', 'user']));
     }
 
+    /**
+     * Видимые резюме. Кандидат может скрыть себя от конкретных компаний
+     * (анонимный режим, hidden_banks) — такие резюме этому работодателю не показываем.
+     */
     private function visible(): Builder
     {
+        $hiddenFrom = app(TenantContext::class)->has()
+            ? Company::query()->pluck('slug')->all()
+            : request()->user()?->companies()->pluck('companies.slug')->all() ?? [];
+
         return Resume::query()
             ->published()
-            ->whereIn('visibility', [ResumeVisibility::Public->value, ResumeVisibility::Employers->value]);
+            ->whereIn('visibility', [ResumeVisibility::Public->value, ResumeVisibility::Employers->value])
+            ->when($hiddenFrom, fn (Builder $query) => $query->whereNotExists(
+                fn ($sub) => $sub->selectRaw('1')
+                    ->from('candidate_profiles as cp')
+                    ->whereColumn('cp.user_id', 'resumes.user_id')
+                    // jsonb_exists_any вместо оператора ?| — знак вопроса конфликтует с плейсхолдерами PDO
+                    ->whereRaw('jsonb_exists_any(cp.hidden_banks, ARRAY['.implode(',', array_fill(0, count($hiddenFrom), '?')).'])', $hiddenFrom),
+            ));
     }
 }

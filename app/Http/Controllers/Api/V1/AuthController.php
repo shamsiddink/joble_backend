@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Validation\Rules;
+use Illuminate\Support\Facades\Password;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
@@ -58,5 +60,39 @@ class AuthController extends Controller
             'token_type' => 'Bearer',
             'user' => new UserResource($user->load('companies', 'candidateProfile')),
         ], $status);
+    }
+
+    /** Письмо со ссылкой на смену пароля. Ответ одинаковый для любой почты — чтобы не раскрывать, кто зарегистрирован. */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $request->validate(['email' => ['required', 'email']]);
+
+        Password::sendResetLink(['email' => mb_strtolower($request->input('email'))]);
+
+        return response()->json(['message' => 'Если такая почта есть, мы отправили письмо со ссылкой.']);
+    }
+
+    /** Смена пароля по токену из письма: все выданные токены Sanctum отзываются. */
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $request->validate([
+            'token' => ['required', 'string'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string', Rules\Password::defaults(), 'confirmed'],
+        ]);
+
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function (User $user, string $password) {
+                $user->forceFill(['password' => Hash::make($password)])->save();
+                $user->tokens()->delete();
+            },
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            throw ValidationException::withMessages(['token' => 'Ссылка недействительна или устарела.']);
+        }
+
+        return response()->json(['message' => 'Пароль изменён, войдите заново.']);
     }
 }
