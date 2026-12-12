@@ -132,6 +132,11 @@ class AdminRegistry
                     ['name' => 'promotion_kind', 'label' => 'Спецпредложение', 'type' => 'select', 'options' => ['' => 'Нет', 'special' => 'Спецпредложение банка', 'hot' => 'Срочный найм']],
                     ['name' => 'promotion_label', 'label' => 'Своя подпись бейджа (необязательно, до 40 символов)', 'type' => 'text'],
                     ['name' => 'promotion_perks', 'label' => 'Выгоды через запятую (Бонус при выходе, ДМС для семьи)', 'type' => 'list'],
+                    // Контакт рекрутера: телефон и Telegram модель сама приводит к +998XXXXXXXXX и имени без @
+                    ['name' => 'recruiter_name', 'label' => 'Рекрутер: имя', 'type' => 'text'],
+                    ['name' => 'recruiter_phone', 'label' => 'Рекрутер: телефон', 'type' => 'text'],
+                    ['name' => 'recruiter_telegram', 'label' => 'Рекрутер: Telegram', 'type' => 'text'],
+                    ['name' => 'contact_visibility', 'label' => 'Кому показывать контакт', 'type' => 'select', 'options' => ['applicants' => 'Откликнувшимся', 'public' => 'Всем', 'hidden' => 'Никому (только банку)']],
                 ],
                 searchable: ['title', 'slug'],
                 actions: ['approve' => 'Опубликовать', 'reject' => 'Отклонить', 'pause' => 'Приостановить', 'close' => 'Закрыть'],

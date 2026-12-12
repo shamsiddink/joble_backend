@@ -25,7 +25,9 @@ class PublicCacheHeaders
             return $response;
         }
 
-        if ($request->user()) {
+        // Токен Sanctum приходит в заголовке, а guard по умолчанию — web: проверяем оба,
+        // иначе личный ответ (мой отклик, открытый контакт рекрутера) уйдёт в общий кэш nginx/CDN
+        if ($request->user() || $request->bearerToken() !== null) {
             $response->headers->set('Cache-Control', 'private, no-store');
 
             return $response;

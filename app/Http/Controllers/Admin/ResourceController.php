@@ -218,6 +218,23 @@ class ResourceController extends Controller
             ], ['domain.regex' => 'Укажите только домен, например kapitalbank.uz', 'domain.unique' => 'Этот домен уже добавлен']);
         }
 
+        // Контакт рекрутера в вакансии: тот же формат, что в API кабинета
+        if ($record instanceof Offer) {
+            $request->merge([
+                'recruiter_phone' => Offer::normalizePhone($request->input('recruiter_phone')),
+                'recruiter_telegram' => Offer::normalizeTelegram($request->input('recruiter_telegram')),
+            ]);
+            $request->validate([
+                'recruiter_name' => ['nullable', 'string', 'max:150'],
+                'recruiter_phone' => ['nullable', 'regex:/^\+998\d{9}$/'],
+                'recruiter_telegram' => ['nullable', 'regex:/^[A-Za-z0-9_]{5,32}$/'],
+                'contact_visibility' => ['nullable', 'in:hidden,applicants,public'],
+            ], [
+                'recruiter_phone.regex' => 'Телефон рекрутера — в формате +998 XX XXX XX XX',
+                'recruiter_telegram.regex' => 'Telegram рекрутера — 5–32 латинские буквы, цифры или _',
+            ]);
+        }
+
         foreach ($definition->fields as $field) {
             $name = $field['name'];
 

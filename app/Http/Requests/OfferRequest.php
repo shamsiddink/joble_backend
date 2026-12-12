@@ -8,6 +8,8 @@ use App\Enums\LanguageLevel;
 use App\Enums\SalaryPeriod;
 use App\Enums\WorkMode;
 use App\Enums\WorkType;
+use App\Models\Offer;
+use App\Support\BankVerification;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,6 +18,13 @@ class OfferRequest extends FormRequest
 {
     protected function prepareForValidation(): void
     {
+        // Телефон и Telegram приводим к одному виду до проверки: «90 123-45-67», «@hr_bank», «t.me/hr_bank»
+        foreach (['recruiter_phone' => 'normalizePhone', 'recruiter_telegram' => 'normalizeTelegram'] as $field => $normalize) {
+            if ($this->has($field)) {
+                $this->merge([$field => Offer::$normalize($this->input($field))]);
+            }
+        }
+
         if (is_array($this->input('salaries'))) {
             $this->merge(['salaries' => array_map(function ($row) {
                 if (is_array($row) && isset($row['currency']) && is_string($row['currency'])) {
@@ -71,6 +80,12 @@ class OfferRequest extends FormRequest
             'languages.*.level' => ['required', Rule::enum(LanguageLevel::class)],
             'interview_steps' => ['sometimes', 'array', 'max:8'],
             'interview_steps.*' => ['string', 'max:120'],
+
+            // Контакт рекрутера: необязателен; кому показывать — hidden / applicants / public
+            'recruiter_name' => ['sometimes', 'nullable', 'string', 'max:150'],
+            'recruiter_phone' => ['sometimes', 'nullable', 'string', 'regex:/^\+998\d{9}$/'],
+            'recruiter_telegram' => ['sometimes', 'nullable', 'string', 'regex:/^[A-Za-z0-9_]{5,32}$/'],
+            'contact_visibility' => ['sometimes', 'in:hidden,applicants,public'],
             'work_schedule' => ['sometimes', 'nullable', 'in:5/2,2/2,6/1,flexible,shift'],
             'hours_per_week' => ['sometimes', 'nullable', 'integer', 'between:1,80'],
             'probation_months' => ['sometimes', 'nullable', 'integer', 'between:0,12'],
@@ -106,6 +121,16 @@ class OfferRequest extends FormRequest
         return [
             'locations.*.lat.between' => 'The point must be inside Uzbekistan.',
             'locations.*.lng.between' => 'The point must be inside Uzbekistan.',
+            'recruiter_phone.regex' => BankVerification::text(
+                'Telefon +998 XX XXX XX XX koʻrinishida boʻlsin.',
+                'Телефон рекрутера — в формате +998 XX XXX XX XX.',
+                'Recruiter phone must look like +998 XX XXX XX XX.',
+            ),
+            'recruiter_telegram.regex' => BankVerification::text(
+                'Telegram: 5–32 ta lotin harfi, raqam yoki _.',
+                'Telegram рекрутера — 5–32 латинские буквы, цифры или _.',
+                'Recruiter Telegram: 5–32 Latin letters, digits or _.',
+            ),
         ];
     }
 }

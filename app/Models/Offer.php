@@ -29,6 +29,8 @@ class Offer extends Model
         'responsibilities', 'requirements', 'nice_to_have', 'benefits', 'languages', 'interview_steps',
         'work_schedule', 'hours_per_week', 'probation_months', 'vacancies_count', 'team_size',
         'education_level', 'travel_required', 'accepts_students', 'accepts_disabled',
+        // Контакт рекрутера и кому его показывать
+        'recruiter_name', 'recruiter_phone', 'recruiter_telegram', 'contact_visibility',
     ];
 
     // search_vector — служебная колонка поиска, наружу не отдаём
@@ -124,6 +126,72 @@ class Offer extends Model
     public function isFeatured(): bool
     {
         return $this->featured_until !== null && $this->featured_until->isFuture();
+    }
+
+    /** Телефон рекрутера: +998XXXXXXXXX без пробелов и скобок; 9 цифр без кода страны дополняем 998 */
+    protected function recruiterPhone(): Attribute
+    {
+        return Attribute::set(fn (?string $value) => self::normalizePhone($value));
+    }
+
+    /** Telegram рекрутера без @ и ссылки t.me/ */
+    protected function recruiterTelegram(): Attribute
+    {
+        return Attribute::set(fn (?string $value) => self::normalizeTelegram($value));
+    }
+
+    protected function recruiterName(): Attribute
+    {
+        return Attribute::set(fn (?string $value) => filled($value) ? mb_substr(trim($value), 0, 150) : null);
+    }
+
+    public static function normalizePhone(?string $value): ?string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $value);
+        if ($digits === '') {
+            return null;
+        }
+
+        return '+'.(strlen($digits) === 9 ? '998'.$digits : $digits);
+    }
+
+    public static function normalizeTelegram(?string $value): ?string
+    {
+        $value = preg_replace('~^(https?://)?(www\.)?(t\.me|telegram\.me)/~i', '', trim((string) $value));
+        $value = ltrim((string) $value, '@');
+
+        return $value !== '' ? $value : null;
+    }
+
+    /**
+     * Контакт рекрутера для этого посетителя. null — контакта нет вовсе.
+     * Банку и модераторам — всегда; при public — всем; при applicants — тем, кто уже откликнулся.
+     * Остальным при applicants — только имя и правило, чтобы страница объяснила, когда контакт откроется;
+     * при hidden — ничего.
+     */
+    public function recruiterContactFor(?User $viewer, bool $ownerView = false): ?array
+    {
+        if (! $this->recruiter_phone && ! $this->recruiter_telegram) {
+            return null;
+        }
+
+        $open = $ownerView
+            || $this->contact_visibility === 'public'
+            || ($viewer && $this->contact_visibility === 'applicants'
+                && Application::where('offer_id', $this->id)->where('user_id', $viewer->id)->exists());
+
+        // Скрытый контакт посетителям не показываем вовсе, даже имя
+        if (! $open && $this->contact_visibility === 'hidden') {
+            return null;
+        }
+
+        return [
+            'name' => $this->recruiter_name,
+            'phone' => $open ? $this->recruiter_phone : null,
+            'telegram' => $open ? $this->recruiter_telegram : null,
+            'visibility' => $this->contact_visibility,
+            'is_open' => $open,
+        ];
     }
 
     /** Подпись бейджа: обрезаем до размера колонки, пустая строка — как «нет подписи» */

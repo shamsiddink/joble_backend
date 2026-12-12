@@ -26,6 +26,15 @@ class OfferResource extends OfferCardResource
                 'email' => $this->apply_email,
             ],
             'expires_at' => $this->expires_at,
+            // Контакт рекрутера: открыт или нет — решает правило банка (Offer::recruiterContactFor)
+            'recruiter' => $this->recruiterContactFor($request->user('sanctum'), $isOwnerView),
+            // Поля формы — только кабинету банка и модераторам
+            'recruiter_form' => $this->when($isOwnerView, fn () => [
+                'name' => $this->recruiter_name,
+                'phone' => $this->recruiter_phone,
+                'telegram' => $this->recruiter_telegram,
+                'visibility' => $this->contact_visibility,
+            ]),
             'screening_questions' => $this->screening_questions ?? [],
             // Чтобы страница вакансии показала «вы уже откликнулись» вместо кнопки
             // Маршрут публичный, поэтому пользователя берём у guard-а sanctum

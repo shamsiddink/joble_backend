@@ -75,6 +75,7 @@ class OfferWriter
             'responsibilities', 'requirements', 'nice_to_have', 'benefits', 'languages', 'interview_steps',
             'work_schedule', 'hours_per_week', 'probation_months', 'vacancies_count', 'team_size',
             'education_level', 'travel_required', 'accepts_students', 'accepts_disabled',
+            'recruiter_name', 'recruiter_phone', 'recruiter_telegram', 'contact_visibility',
         ]);
 
         if (array_key_exists('featured_until', $data)) {
