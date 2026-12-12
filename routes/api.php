@@ -91,6 +91,8 @@ Route::get('stats/banks', [StatsController::class, 'banks'])->name('stats.banks'
 Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
     Route::get('auth/me', [AuthController::class, 'me'])->name('auth.me');
+    Route::delete('me', [Me\AccountController::class, 'destroy'])
+        ->middleware('throttle:5,10,delete-account')->name('me.destroy');
 
     // Кабинет кандидата
     Route::prefix('me')->name('me.')->group(function () {
