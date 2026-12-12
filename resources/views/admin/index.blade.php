@@ -47,6 +47,8 @@
                     @endforeach
                     <td class="actions">
                         @foreach ($definition->actions as $action => $title)
+                            {{-- Модель может скрыть неуместную кнопку (например, «Подтвердить» у решённой заявки) --}}
+                            @continue(method_exists($record, 'adminActionVisible') && ! $record->adminActionVisible($action))
                             <form method="post" action="{{ route('admin.resource.action', [$definition->key, $record->getKey(), $action]) }}" style="display:inline">
                                 @csrf
                                 <button class="btn btn-sm" type="submit">{{ $title }}</button>

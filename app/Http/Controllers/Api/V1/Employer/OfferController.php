@@ -13,6 +13,7 @@ use App\Models\Company;
 use App\Models\Offer;
 use App\Services\AuditLogger;
 use App\Services\OfferWriter;
+use App\Support\BankVerification;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -100,6 +101,10 @@ class OfferController extends Controller
 
         abort_unless(in_array($from, $rule['from'], true), 409, "Action '{$action}' is not allowed for status '{$from->value}'.");
         abort_if($action === 'resume' && $offer->expires_at?->isPast(), 409, 'The offer has expired.');
+        // Снова опубликовать можно только от подтверждённого банка (например, после смены банка в профиле)
+        if ($rule['to'] === OfferStatus::Published) {
+            BankVerification::assertCanPublish($offer->company);
+        }
 
         $offer->status = $rule['to'];
         if ($action === 'submit') {

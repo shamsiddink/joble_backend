@@ -53,10 +53,13 @@ class AdminView
             return new HtmlString('<span class="muted">—</span>');
         }
         if (in_array($column, ['status', 'visibility', 'plan', 'billing_period'], true)) {
-            $tone = in_array($value, ['published', 'active', 'paid', 'hired'], true) ? ' pill-green'
-                : (in_array($value, ['moderation', 'pending_payment', 'new'], true) ? ' pill-accent' : '');
+            $tone = in_array($value, ['published', 'active', 'paid', 'hired', 'approved'], true) ? ' pill-green'
+                : (in_array($value, ['moderation', 'pending_payment', 'new', 'pending_review'], true) ? ' pill-accent' : '');
+            $label = $record instanceof \App\Models\CompanyVerification
+                ? (\App\Models\CompanyVerification::STATUS_LABELS[$value] ?? $value)
+                : $value;
 
-            return new HtmlString('<span class="pill'.$tone.'">'.e($value).'</span>');
+            return new HtmlString('<span class="pill'.$tone.'">'.e($label).'</span>');
         }
 
         return new HtmlString(e(is_array($value) ? implode(', ', $value) : (string) $value));

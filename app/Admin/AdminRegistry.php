@@ -7,6 +7,7 @@ use App\Models\Bank;
 use App\Models\Category;
 use App\Models\City;
 use App\Models\Company;
+use App\Models\CompanyVerification;
 use App\Models\Offer;
 use App\Models\PricingPlan;
 use App\Models\Region;
@@ -15,6 +16,7 @@ use App\Models\Skill;
 use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Models\VerifiedEmailDomain;
 
 /** Все разделы админки в одном месте: список, поля формы и доступные действия. */
 class AdminRegistry
@@ -75,6 +77,36 @@ class AdminRegistry
                 canCreate: true,
                 canDelete: true,
                 with: ['bank'],
+            ),
+            new AdminResource(
+                key: 'company-verifications',
+                title: 'Проверка банков',
+                model: CompanyVerification::class,
+                columns: ['company' => 'Компания', 'method_label' => 'Способ', 'status' => 'Статус', 'contact' => 'Почта или контакт HR', 'has_document' => 'Файл', 'created_at' => 'Подана'],
+                fields: [
+                    ['name' => 'note', 'label' => 'Комментарий работодателя к заявке', 'type' => 'textarea'],
+                    // Модератор пишет причину отказа здесь, затем нажимает «Отклонить» в списке — работодатель её увидит
+                    ['name' => 'review_note', 'label' => 'Комментарий модератора (причину отказа увидит работодатель)', 'type' => 'textarea'],
+                ],
+                searchable: ['email', 'email_domain', 'contact_name', 'contact_phone'],
+                actions: ['approve' => 'Подтвердить', 'reject' => 'Отклонить', 'document' => 'Файл'],
+                with: ['company'],
+                filters: ['status' => 'status'],
+            ),
+            new AdminResource(
+                key: 'verified-domains',
+                title: 'Домены банков',
+                model: VerifiedEmailDomain::class,
+                columns: ['domain' => 'Почтовый домен', 'bank_slug' => 'Банк (slug)', 'created_at' => 'Добавлен'],
+                fields: [
+                    ['name' => 'bank_slug', 'label' => 'Банк', 'type' => 'select', 'required' => true, 'options' => self::bankOptions()],
+                    ['name' => 'domain', 'label' => 'Официальный почтовый домен банка (например, kapitalbank.uz) — код с него подтверждает банк сразу', 'type' => 'text', 'required' => true],
+                ],
+                searchable: ['domain', 'bank_slug'],
+                canCreate: true,
+                canDelete: true,
+                orderBy: 'bank_slug',
+                orderDirection: 'asc',
             ),
             new AdminResource(
                 key: 'offers',
@@ -253,6 +285,15 @@ class AdminRegistry
         ];
 
         return collect($resources)->keyBy(fn (AdminResource $resource) => $resource->key)->all();
+    }
+
+    /** @var array<string, string>|null */
+    private static ?array $bankOptions = null;
+
+    /** Банки для выбора в «Доменах банков»: slug => название (читаем один раз за запрос) */
+    private static function bankOptions(): array
+    {
+        return self::$bankOptions ??= Bank::query()->orderBy('sort')->pluck('full_name', 'slug')->all();
     }
 
     public static function find(string $key): AdminResource

@@ -168,6 +168,15 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::put('companies/{company}', [Employer\CompanyController::class, 'update'])->name('companies.update');
         Route::post('companies/{company}/logo', [Employer\CompanyController::class, 'uploadLogo'])->name('companies.logo');
         Route::get('companies/{company}/members', [Employer\CompanyController::class, 'members'])->name('companies.members');
+
+        // Подтверждение банка: код на рабочую почту или ручная проверка модератором
+        Route::get('companies/{company}/verification', [Employer\CompanyVerificationController::class, 'show'])->name('companies.verification');
+        Route::post('companies/{company}/verification/email', [Employer\CompanyVerificationController::class, 'sendEmailCode'])
+            ->middleware('throttle:5,10,verify-email')->name('companies.verification.email');
+        Route::post('companies/{company}/verification/confirm', [Employer\CompanyVerificationController::class, 'confirmEmailCode'])
+            ->middleware('throttle:10,10,verify-code')->name('companies.verification.confirm');
+        Route::post('companies/{company}/verification/manual', [Employer\CompanyVerificationController::class, 'requestManual'])
+            ->middleware('throttle:5,60,verify-manual')->name('companies.verification.manual');
         Route::post('companies/{company}/members', [Employer\CompanyController::class, 'addMember'])->name('companies.members.store');
         Route::delete('companies/{company}/members/{user}', [Employer\CompanyController::class, 'removeMember'])->name('companies.members.destroy');
 

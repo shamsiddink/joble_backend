@@ -19,6 +19,13 @@
             <a href="{{ route('admin.resource.index', $key) }}" @class(['active' => request()->route('resource') === $key])>{{ $item->title }}</a>
         @endforeach
 
+        <div class="side-group">Проверка банков</div>
+        @php($pendingVerifications = \App\Models\CompanyVerification::where('status', \App\Models\CompanyVerification::PENDING_REVIEW)->count())
+        <a href="{{ route('admin.resource.index', ['company-verifications', 'status' => 'pending_review']) }}" @class(['active' => request()->route('resource') === 'company-verifications'])>
+            Заявки @if ($pendingVerifications) <span class="pill pill-accent">{{ $pendingVerifications }}</span> @endif
+        </a>
+        <a href="{{ route('admin.resource.index', 'verified-domains') }}" @class(['active' => request()->route('resource') === 'verified-domains'])>Домены банков</a>
+
         <div class="side-group">Кандидаты</div>
         @foreach (['resumes', 'applications', 'users'] as $key)
             @php($item = \App\Admin\AdminRegistry::find($key))

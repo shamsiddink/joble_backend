@@ -60,4 +60,19 @@ return [
 
     // Языки справочников (поля name jsonb)
     'locales' => ['uz', 'ru', 'en'],
+
+    // Подтверждение банка (кабинет → «Подтверждение банка», очередь в /admin → «Проверка банков»)
+    'verification' => [
+        // Код из письма на рабочую почту: срок жизни и число попыток ввода
+        'code_ttl_minutes' => (int) env('JOBFLOW_VERIFY_CODE_TTL', 15),
+        'max_attempts' => (int) env('JOBFLOW_VERIFY_MAX_ATTEMPTS', 5),
+        // Опубликовать вакансию можно только от подтверждённого банка (модерация и «возобновить»)
+        'require_for_publish' => filter_var(env('JOBFLOW_REQUIRE_VERIFIED_FOR_PUBLISH', true), FILTER_VALIDATE_BOOL),
+        // Публичные почтовые сервисы: с них подтвердить банк нельзя
+        'public_email_domains' => [
+            'gmail.com', 'googlemail.com', 'mail.ru', 'yandex.ru', 'yandex.com', 'ya.ru', 'inbox.ru', 'bk.ru', 'list.ru',
+            'outlook.com', 'hotmail.com', 'live.com', 'yahoo.com', 'icloud.com', 'me.com', 'proton.me', 'protonmail.com',
+            'rambler.ru', 'gmx.com', 'aol.com',
+        ],
+    ],
 ];

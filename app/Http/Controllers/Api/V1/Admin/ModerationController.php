@@ -14,6 +14,7 @@ use App\Models\Company;
 use App\Models\Offer;
 use App\Notifications\OfferModerated;
 use App\Services\AuditLogger;
+use App\Support\BankVerification;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
@@ -39,6 +40,8 @@ class ModerationController extends Controller
     public function approve(Request $request, Offer $offer): OfferResource
     {
         abort_unless($offer->status === OfferStatus::Moderation, 409, 'Only offers in moderation can be approved.');
+        // Публикуются только вакансии подтверждённого банка
+        BankVerification::assertCanPublish($offer->company);
 
         $offer->forceFill([
             'status' => OfferStatus::Published,
@@ -67,7 +70,8 @@ class ModerationController extends Controller
 
     public function verifyCompany(Request $request, Company $company): CompanyResource
     {
-        $company->forceFill(['status' => CompanyStatus::Active, 'verified_at' => now()])->save();
+        // Подтверждает банк и закрывает его открытые заявки на проверку
+        BankVerification::markVerified($company, $request->user());
         $this->audit->log($request->user(), $company, 'verified');
 
         return new CompanyResource($company);

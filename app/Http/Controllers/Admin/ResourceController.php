@@ -6,15 +6,22 @@ use App\Admin\AdminRegistry;
 use App\Admin\AdminResource;
 use App\Enums\OfferStatus;
 use App\Http\Controllers\Controller;
+use App\Models\CompanyVerification;
 use App\Models\Offer;
+use App\Models\VerifiedEmailDomain;
 use App\Services\AuditLogger;
 use App\Services\FileStorage;
 use App\Services\OfferIndexer;
+use App\Support\BankVerification;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Один контроллер на все разделы: список, форма, сохранение, удаление и действия.
@@ -114,29 +121,75 @@ class ResourceController extends Controller
     }
 
     /** Кнопки в списке: модерация вакансий, проверка и блокировка компаний. */
-    public function action(Request $request, string $resource, string $id, string $action): RedirectResponse
+    public function action(Request $request, string $resource, string $id, string $action): Response
     {
         $definition = AdminRegistry::find($resource);
         abort_unless(array_key_exists($action, $definition->actions), 404);
+        // Админка на русском: сообщения проверок (например, «банк не подтверждён») — тоже по-русски
+        app()->setLocale('ru');
 
         $record = $definition->model::findOrFail($id);
 
-        match ($resource) {
-            'offers' => $this->offerAction($record, $action),
-            'companies' => $record->forceFill(match ($action) {
-                'verify' => ['status' => 'active', 'verified_at' => now()],
-                'block' => ['status' => 'blocked'],
-            })->save(),
-            default => abort(404),
-        };
+        // Документ из ручной заявки — скачивание с приватного диска, без записи в журнал действий
+        if ($resource === 'company-verifications' && $action === 'document') {
+            abort_unless($record->document_path && Storage::disk('local')->exists($record->document_path), 404, 'К заявке не приложен документ.');
+
+            return Storage::disk('local')->download($record->document_path);
+        }
+
+        try {
+            match ($resource) {
+                'offers' => $this->offerAction($record, $action),
+                'companies' => $action === 'verify'
+                    // Подтверждает банк и закрывает его открытые заявки на проверку
+                    ? BankVerification::markVerified($record, $request->user())
+                    : $record->forceFill(['status' => 'blocked'])->save(),
+                'company-verifications' => $this->verificationAction($request, $record, $action),
+                default => abort(404),
+            };
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors());
+        }
 
         $this->audit->log($request->user(), $record, "admin.{$action}");
 
         return back()->with('status', $definition->actions[$action].' — готово');
     }
 
+    /** Заявка на подтверждение банка: подтвердить (банк становится проверенным) или отклонить с причиной */
+    private function verificationAction(Request $request, CompanyVerification $verification, string $action): void
+    {
+        if (! in_array($verification->status, [CompanyVerification::PENDING_REVIEW, CompanyVerification::PENDING_CODE], true)) {
+            throw ValidationException::withMessages(['status' => ['По этой заявке уже принято решение.']]);
+        }
+
+        if ($action === 'approve') {
+            BankVerification::markVerified($verification->company, $request->user(), $verification->review_note);
+
+            return;
+        }
+
+        if (blank($verification->review_note)) {
+            throw ValidationException::withMessages(['review_note' => [
+                'Сначала напишите причину отказа: «Править» → «Комментарий модератора» → «Сохранить», затем нажмите «Отклонить».',
+            ]]);
+        }
+
+        $verification->forceFill([
+            'status' => CompanyVerification::REJECTED,
+            'code_hash' => null,
+            'reviewed_by' => $request->user()->id,
+            'reviewed_at' => now(),
+        ])->save();
+    }
+
     private function offerAction(Offer $offer, string $action): void
     {
+        // Публикуются только вакансии подтверждённого банка
+        if ($action === 'approve') {
+            BankVerification::assertCanPublish($offer->company);
+        }
+
         $offer->forceFill(match ($action) {
             'approve' => [
                 'status' => OfferStatus::Published,
@@ -155,6 +208,15 @@ class ResourceController extends Controller
     {
         // Какие колонки принимают NULL — пустое поле формы не должно ломать NOT NULL со значением по умолчанию
         $nullable = collect(Schema::getColumns($record->getTable()))->pluck('nullable', 'name');
+
+        // Официальный домен банка: правильный формат и без повторов (иначе ошибка БД)
+        if ($record instanceof VerifiedEmailDomain) {
+            $request->merge(['domain' => VerifiedEmailDomain::normalize((string) $request->input('domain'))]);
+            $request->validate([
+                'bank_slug' => ['required', Rule::exists('banks', 'slug')],
+                'domain' => ['required', 'max:120', 'regex:/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/', Rule::unique('verified_email_domains', 'domain')->ignore($record->id)],
+            ], ['domain.regex' => 'Укажите только домен, например kapitalbank.uz', 'domain.unique' => 'Этот домен уже добавлен']);
+        }
 
         foreach ($definition->fields as $field) {
             $name = $field['name'];
