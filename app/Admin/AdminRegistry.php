@@ -94,6 +94,12 @@ class AdminRegistry
                     ['name' => 'requirements', 'label' => 'Требования', 'type' => 'textarea'],
                     ['name' => 'rejection_reason', 'label' => 'Причина отклонения', 'type' => 'text'],
                     ['name' => 'expires_at', 'label' => 'Снять с публикации', 'type' => 'datetime'],
+                    // Продвижение: «в топе» поднимает вакансию в начало ленты, спецпредложение выделяет её
+                    // в карточке и в карусели над лентой. Оба действуют до одной даты — «В топе до»
+                    ['name' => 'featured_until', 'label' => 'В топе до (и спецпредложение до)', 'type' => 'datetime'],
+                    ['name' => 'promotion_kind', 'label' => 'Спецпредложение', 'type' => 'select', 'options' => ['' => 'Нет', 'special' => 'Спецпредложение банка', 'hot' => 'Срочный найм']],
+                    ['name' => 'promotion_label', 'label' => 'Своя подпись бейджа (необязательно, до 40 символов)', 'type' => 'text'],
+                    ['name' => 'promotion_perks', 'label' => 'Выгоды через запятую (Бонус при выходе, ДМС для семьи)', 'type' => 'list'],
                 ],
                 searchable: ['title', 'slug'],
                 actions: ['approve' => 'Опубликовать', 'reject' => 'Отклонить', 'pause' => 'Приостановить', 'close' => 'Закрыть'],

@@ -202,6 +202,10 @@ class ResourceController extends Controller
 
         // Зарплаты и поисковый вектор вакансии зависят от изменённых полей
         if ($record instanceof Offer) {
+            // Флаг «в топе» — индексируемая копия featured_until для сортировки ленты (как в OfferWriter)
+            if ($record->is_featured !== $record->isFeatured()) {
+                $record->forceFill(['is_featured' => $record->isFeatured()])->save();
+            }
             $this->indexer->refresh($record->id);
         }
     }

@@ -1,0 +1,2811 @@
+{
+ "companies": [
+  {
+   "slug": "agrobank",
+   "name": "Agrobank",
+   "legal_name": "АКБ «Agrobank»",
+   "tin": null,
+   "website": "https://agrobank.uz",
+   "description": "Agrobank — коммерческий банк Узбекистана.",
+   "size_range": "1000+",
+   "bank_key": "agro"
+  },
+  {
+   "slug": "anorbank",
+   "name": "Anorbank",
+   "legal_name": "АКБ «Anorbank»",
+   "tin": null,
+   "website": "https://anorbank.uz",
+   "description": "Anorbank — коммерческий банк Узбекистана.",
+   "size_range": "1000+",
+   "bank_key": "anor"
+  },
+  {
+   "slug": "asakabank",
+   "name": "Asakabank",
+   "legal_name": "АКБ «Asakabank»",
+   "tin": null,
+   "website": "https://asakabank.uz",
+   "description": "Asakabank — коммерческий банк Узбекистана.",
+   "size_range": "1000+",
+   "bank_key": "asaka"
+  },
+  {
+   "slug": "hamkorbank",
+   "name": "Hamkorbank",
+   "legal_name": "АКБ «Hamkorbank»",
+   "tin": null,
+   "website": "https://hamkorbank.uz",
+   "description": "Hamkorbank — коммерческий банк Узбекистана.",
+   "size_range": "1000+",
+   "bank_key": "hamkor"
+  },
+  {
+   "slug": "ipoteka-bank",
+   "name": "Ipoteka Bank",
+   "legal_name": "АКБ «Ipoteka Bank»",
+   "tin": null,
+   "website": "https://ipoteka-bank.uz",
+   "description": "Ipoteka Bank — коммерческий банк Узбекистана.",
+   "size_range": "1000+",
+   "bank_key": "ipoteka"
+  },
+  {
+   "slug": "kapitalbank",
+   "name": "Kapitalbank",
+   "legal_name": "АКБ «Kapitalbank»",
+   "tin": null,
+   "website": "https://kapitalbank.uz",
+   "description": "Kapitalbank — коммерческий банк Узбекистана.",
+   "size_range": "1000+",
+   "bank_key": "kapital"
+  },
+  {
+   "slug": "nbu",
+   "name": "NBU",
+   "legal_name": "АКБ «NBU»",
+   "tin": null,
+   "website": "https://nbu.uz",
+   "description": "NBU — коммерческий банк Узбекистана.",
+   "size_range": "1000+",
+   "bank_key": "nbu"
+  },
+  {
+   "slug": "tbc-bank",
+   "name": "TBC Bank",
+   "legal_name": "АКБ «TBC Bank»",
+   "tin": null,
+   "website": "https://tbc-bank.uz",
+   "description": "TBC Bank — коммерческий банк Узбекистана.",
+   "size_range": "1000+",
+   "bank_key": "tbc"
+  },
+  {
+   "slug": "turonbank",
+   "name": "Turonbank",
+   "legal_name": "АКБ «Turonbank»",
+   "tin": null,
+   "website": "https://turonbank.uz",
+   "description": "Turonbank — коммерческий банк Узбекистана.",
+   "size_range": "1000+",
+   "bank_key": "turon"
+  },
+  {
+   "slug": "xalq-banki",
+   "name": "Xalq Banki",
+   "legal_name": "АКБ «Xalq Banki»",
+   "tin": null,
+   "website": "https://xalq-banki.uz",
+   "description": "Xalq Banki — коммерческий банк Узбекистана.",
+   "size_range": "1000+",
+   "bank_key": "xalq"
+  }
+ ],
+ "offers": [
+  {
+   "company": "anorbank",
+   "category": "banking",
+   "title": "Менеджер по корпоративным клиентам",
+   "slug": "menedzer-po-korporativnym-klientam-anorbank-18",
+   "description": "## О роли\nКоманде банка нужен специалист: «Менеджер по корпоративным клиентам».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "mid",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 14000000,
+   "salary_max_uzs": 22000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Азиза Каримова",
+   "recruiter_phone": "+998902913045",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 3,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.29825,
+     "lng": 69.34193,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 14000000.0,
+     "max": 22000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "prodazi",
+     "name": "Продажи",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "kreditnyi-analiz",
+     "name": "Кредитный анализ",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "peregovory",
+     "name": "Переговоры",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "tbc-bank",
+   "category": "banking",
+   "title": "Аналитик данных (Power BI)",
+   "slug": "analitik-dannyx-power-bi-tbc-bank-16",
+   "description": "## О роли\nКоманде банка нужен специалист: «Аналитик данных (Power BI)».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "mid",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 14000000,
+   "salary_max_uzs": 22000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Шахзод Юсупов",
+   "recruiter_phone": "+998903572292",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 4,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.2943,
+     "lng": 69.26318,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 14000000.0,
+     "max": 22000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "sql",
+     "name": "SQL",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "power-bi",
+     "name": "Power BI",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "excel",
+     "name": "Excel",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "nbu",
+   "category": "banking",
+   "title": "Стажёр кредитного отдела",
+   "slug": "stazer-kreditnogo-otdela-nbu-25",
+   "description": "## О роли\nКоманде банка нужен специалист: «Стажёр кредитного отдела».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "intern",
+   "work_mode": "office",
+   "work_type": "practice",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 3000000,
+   "salary_max_uzs": 4000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Шахзод Юсупов",
+   "recruiter_phone": "+998907075469",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 5,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.33015,
+     "lng": 69.24911,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 3000000.0,
+     "max": 4000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "excel",
+     "name": "Excel",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "buxucet",
+     "name": "Бухучёт",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    }
+   ]
+  },
+  {
+   "company": "asakabank",
+   "category": "banking",
+   "title": "Аналитик данных (Power BI)",
+   "slug": "analitik-dannyx-power-bi-asakabank-8",
+   "description": "## О роли\nКоманде банка нужен специалист: «Аналитик данных (Power BI)».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "mid",
+   "work_mode": "hybrid",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 14000000,
+   "salary_max_uzs": 22000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Малика Рахимова",
+   "recruiter_phone": "+998907764967",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 6,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.28365,
+     "lng": 69.33234,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 14000000.0,
+     "max": 22000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "sql",
+     "name": "SQL",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "power-bi",
+     "name": "Power BI",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "excel",
+     "name": "Excel",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "agrobank",
+   "category": "banking",
+   "title": "Внутренний аудитор",
+   "slug": "vnutrennii-auditor-agrobank-12",
+   "description": "## О роли\nКоманде банка нужен специалист: «Внутренний аудитор».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "senior",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 18000000,
+   "salary_max_uzs": 26000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Азиза Каримова",
+   "recruiter_phone": "+998903665006",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 6,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.28795,
+     "lng": 69.23098,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 18000000.0,
+     "max": 26000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "audit",
+     "name": "Аудит",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "msfo",
+     "name": "МСФО",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "risk-menedzment",
+     "name": "Риск-менеджмент",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "turonbank",
+   "category": "banking",
+   "title": "Руководитель отделения банка",
+   "slug": "rukovoditel-otdeleniia-banka-turonbank-27",
+   "description": "## О роли\nКоманде банка нужен специалист: «Руководитель отделения банка».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "lead",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 25000000,
+   "salary_max_uzs": 40000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Азиза Каримова",
+   "recruiter_phone": "+998908120598",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 6,
+   "locations": [
+    {
+     "city": "samarkand",
+     "address": null,
+     "lat": 39.60495,
+     "lng": 66.97314,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 25000000.0,
+     "max": 40000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "upravlenie-komandoi",
+     "name": "Управление командой",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "prodazi",
+     "name": "Продажи",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "kreditnyi-analiz",
+     "name": "Кредитный анализ",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "nbu",
+   "category": "banking",
+   "title": "Специалист по работе с клиентами",
+   "slug": "specialist-po-rabote-s-klientami-nbu-26",
+   "description": "## О роли\nКоманде банка нужен специалист: «Специалист по работе с клиентами».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "junior",
+   "work_mode": "hybrid",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 6000000,
+   "salary_max_uzs": 9000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Малика Рахимова",
+   "recruiter_phone": "+998905014291",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 7,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.3611,
+     "lng": 69.22125,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 6000000.0,
+     "max": 9000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "prodazi",
+     "name": "Продажи",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "obsluzivanie-klientov",
+     "name": "Обслуживание клиентов",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "colvir",
+     "name": "Colvir",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "xalq-banki",
+   "category": "banking",
+   "title": "Бухгалтер-операционист",
+   "slug": "buxgalter-operacionist-xalq-banki-22",
+   "description": "## О роли\nКоманде банка нужен специалист: «Бухгалтер-операционист».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "junior",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 5000000,
+   "salary_max_uzs": 8000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Шахзод Юсупов",
+   "recruiter_phone": "+998909531847",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 7,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.2653,
+     "lng": 69.26353,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 5000000.0,
+     "max": 8000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "1c",
+     "name": "1C",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "buxucet",
+     "name": "Бухучёт",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "colvir",
+     "name": "Colvir",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "asakabank",
+   "category": "banking",
+   "title": "Стажёр кредитного отдела",
+   "slug": "stazer-kreditnogo-otdela-asakabank-5",
+   "description": "## О роли\nКоманде банка нужен специалист: «Стажёр кредитного отдела».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "intern",
+   "work_mode": "hybrid",
+   "work_type": "practice",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 3000000,
+   "salary_max_uzs": 4000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Малика Рахимова",
+   "recruiter_phone": "+998909549794",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 7,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.32755,
+     "lng": 69.29811,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 3000000.0,
+     "max": 4000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "excel",
+     "name": "Excel",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "buxucet",
+     "name": "Бухучёт",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    }
+   ]
+  },
+  {
+   "company": "xalq-banki",
+   "category": "banking",
+   "title": "Комплаенс-офицер (AML/KYC)",
+   "slug": "komplaens-oficer-amlkyc-xalq-banki-21",
+   "description": "## О роли\nКоманде банка нужен специалист: «Комплаенс-офицер (AML/KYC)».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "senior",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 18000000,
+   "salary_max_uzs": 28000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Азиза Каримова",
+   "recruiter_phone": "+998903690345",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 7,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.27535,
+     "lng": 69.29468,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 18000000.0,
+     "max": 28000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "aml",
+     "name": "AML",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "kyc",
+     "name": "KYC",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "zakonodatelstvo-ruz",
+     "name": "Законодательство РУз",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "hamkorbank",
+   "category": "banking",
+   "title": "Внутренний аудитор",
+   "slug": "vnutrennii-auditor-hamkorbank-4",
+   "description": "## О роли\nКоманде банка нужен специалист: «Внутренний аудитор».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "senior",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 18000000,
+   "salary_max_uzs": 26000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Шахзод Юсупов",
+   "recruiter_phone": "+998908912673",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 8,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.33855,
+     "lng": 69.29272,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 18000000.0,
+     "max": 26000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "audit",
+     "name": "Аудит",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "msfo",
+     "name": "МСФО",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "risk-menedzment",
+     "name": "Риск-менеджмент",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "xalq-banki",
+   "category": "banking",
+   "title": "Внутренний аудитор",
+   "slug": "vnutrennii-auditor-xalq-banki-20",
+   "description": "## О роли\nКоманде банка нужен специалист: «Внутренний аудитор».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "senior",
+   "work_mode": "hybrid",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 18000000,
+   "salary_max_uzs": 26000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Малика Рахимова",
+   "recruiter_phone": "+998908151869",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 8,
+   "locations": [
+    {
+     "city": "samarkand",
+     "address": null,
+     "lat": 39.67015,
+     "lng": 66.99932,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 18000000.0,
+     "max": 26000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "audit",
+     "name": "Аудит",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "msfo",
+     "name": "МСФО",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "risk-menedzment",
+     "name": "Риск-менеджмент",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "tbc-bank",
+   "category": "banking",
+   "title": "Стажёр кредитного отдела",
+   "slug": "stazer-kreditnogo-otdela-tbc-bank-17",
+   "description": "## О роли\nКоманде банка нужен специалист: «Стажёр кредитного отдела».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "intern",
+   "work_mode": "hybrid",
+   "work_type": "practice",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 3000000,
+   "salary_max_uzs": 4000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Малика Рахимова",
+   "recruiter_phone": "+998905792542",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 9,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.3143,
+     "lng": 69.26927,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 3000000.0,
+     "max": 4000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "excel",
+     "name": "Excel",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "buxucet",
+     "name": "Бухучёт",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    }
+   ]
+  },
+  {
+   "company": "asakabank",
+   "category": "banking",
+   "title": "Казначей (дилер валютного рынка)",
+   "slug": "kaznacei-diler-valiutnogo-rynka-asakabank-7",
+   "description": "## О роли\nКоманде банка нужен специалист: «Казначей (дилер валютного рынка)».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "mid",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 15000000,
+   "salary_max_uzs": 24000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Шахзод Юсупов",
+   "recruiter_phone": "+998907856067",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 9,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.33035,
+     "lng": 69.34676,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 15000000.0,
+     "max": 24000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "kaznaceistvo",
+     "name": "Казначейство",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "bloomberg",
+     "name": "Bloomberg",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "excel",
+     "name": "Excel",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "anorbank",
+   "category": "banking",
+   "title": "Руководитель отделения банка",
+   "slug": "rukovoditel-otdeleniia-banka-anorbank-19",
+   "description": "## О роли\nКоманде банка нужен специалист: «Руководитель отделения банка».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "lead",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 25000000,
+   "salary_max_uzs": 40000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Шахзод Юсупов",
+   "recruiter_phone": "+998903737448",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 9,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.34535,
+     "lng": 69.22398,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 25000000.0,
+     "max": 40000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "upravlenie-komandoi",
+     "name": "Управление командой",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "prodazi",
+     "name": "Продажи",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "kreditnyi-analiz",
+     "name": "Кредитный анализ",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "hamkorbank",
+   "category": "banking",
+   "title": "Бухгалтер-операционист",
+   "slug": "buxgalter-operacionist-hamkorbank-2",
+   "description": "## О роли\nКоманде банка нужен специалист: «Бухгалтер-операционист».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "junior",
+   "work_mode": "hybrid",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 5000000,
+   "salary_max_uzs": 8000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Малика Рахимова",
+   "recruiter_phone": "+998903083079",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 10,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.30255,
+     "lng": 69.29104,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 5000000.0,
+     "max": 8000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "1c",
+     "name": "1C",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "buxucet",
+     "name": "Бухучёт",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "colvir",
+     "name": "Colvir",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "asakabank",
+   "category": "banking",
+   "title": "Специалист по работе с клиентами",
+   "slug": "specialist-po-rabote-s-klientami-asakabank-6",
+   "description": "## О роли\nКоманде банка нужен специалист: «Специалист по работе с клиентами».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "junior",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 6000000,
+   "salary_max_uzs": 9000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Азиза Каримова",
+   "recruiter_phone": "+998906388327",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 10,
+   "locations": [
+    {
+     "city": "samarkand",
+     "address": null,
+     "lat": 39.68325,
+     "lng": 66.9779,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 6000000.0,
+     "max": 9000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "prodazi",
+     "name": "Продажи",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "obsluzivanie-klientov",
+     "name": "Обслуживание клиентов",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "colvir",
+     "name": "Colvir",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "nbu",
+   "category": "banking",
+   "title": "Казначей (дилер валютного рынка)",
+   "slug": "kaznacei-diler-valiutnogo-rynka-nbu-23",
+   "description": "## О роли\nКоманде банка нужен специалист: «Казначей (дилер валютного рынка)».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "mid",
+   "work_mode": "hybrid",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 15000000,
+   "salary_max_uzs": 24000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Малика Рахимова",
+   "recruiter_phone": "+998904136689",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 10,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.2619,
+     "lng": 69.30147,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 15000000.0,
+     "max": 24000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "kaznaceistvo",
+     "name": "Казначейство",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "bloomberg",
+     "name": "Bloomberg",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "excel",
+     "name": "Excel",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "kapitalbank",
+   "category": "banking",
+   "title": "Кредитный аналитик (МСБ)",
+   "slug": "kreditnyi-analitik-msb-kapitalbank-0",
+   "description": "## О роли\nКоманде банка нужен специалист: «Кредитный аналитик (МСБ)».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "mid",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 12000000,
+   "salary_max_uzs": 18000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Азиза Каримова",
+   "recruiter_phone": "+998908034367",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 11,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.30045,
+     "lng": 69.25149,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 12000000.0,
+     "max": 18000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "kreditnyi-analiz",
+     "name": "Кредитный анализ",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "excel",
+     "name": "Excel",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "msfo",
+     "name": "МСФО",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "hamkorbank",
+   "category": "banking",
+   "title": "Специалист по SWIFT-платежам",
+   "slug": "specialist-po-swift-platezam-hamkorbank-3",
+   "description": "## О роли\nКоманде банка нужен специалист: «Специалист по SWIFT-платежам».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "mid",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 10000000,
+   "salary_max_uzs": 15000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Азиза Каримова",
+   "recruiter_phone": "+998907105767",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 11,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.3448,
+     "lng": 69.2615,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 10000000.0,
+     "max": 15000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "swift",
+     "name": "SWIFT",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "payments",
+     "name": "Payments",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "angliiskii-b2",
+     "name": "Английский B2",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "kapitalbank",
+   "category": "banking",
+   "title": "Риск-менеджер",
+   "slug": "risk-menedzer-kapitalbank-1",
+   "description": "## О роли\nКоманде банка нужен специалист: «Риск-менеджер».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "senior",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 20000000,
+   "salary_max_uzs": 32000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Шахзод Юсупов",
+   "recruiter_phone": "+998907950951",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 11,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.3151,
+     "lng": 69.21131,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 20000000.0,
+     "max": 32000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "risk-menedzment",
+     "name": "Риск-менеджмент",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "basel-iii",
+     "name": "Basel III",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "sql",
+     "name": "SQL",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "ipoteka-bank",
+   "category": "banking",
+   "title": "Риск-менеджер",
+   "slug": "risk-menedzer-ipoteka-bank-9",
+   "description": "## О роли\nКоманде банка нужен специалист: «Риск-менеджер».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "senior",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 20000000,
+   "salary_max_uzs": 32000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Азиза Каримова",
+   "recruiter_phone": "+998908414467",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 12,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.28565,
+     "lng": 69.26752,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 20000000.0,
+     "max": 32000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "risk-menedzment",
+     "name": "Риск-менеджмент",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "basel-iii",
+     "name": "Basel III",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "sql",
+     "name": "SQL",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "tbc-bank",
+   "category": "banking",
+   "title": "Казначей (дилер валютного рынка)",
+   "slug": "kaznacei-diler-valiutnogo-rynka-tbc-bank-15",
+   "description": "## О роли\nКоманде банка нужен специалист: «Казначей (дилер валютного рынка)».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "mid",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 15000000,
+   "salary_max_uzs": 24000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Азиза Каримова",
+   "recruiter_phone": "+998908658524",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 12,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.3397,
+     "lng": 69.29986,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 15000000.0,
+     "max": 24000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "kaznaceistvo",
+     "name": "Казначейство",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "bloomberg",
+     "name": "Bloomberg",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "excel",
+     "name": "Excel",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "agrobank",
+   "category": "banking",
+   "title": "Комплаенс-офицер (AML/KYC)",
+   "slug": "komplaens-oficer-amlkyc-agrobank-13",
+   "description": "## О роли\nКоманде банка нужен специалист: «Комплаенс-офицер (AML/KYC)».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "senior",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 18000000,
+   "salary_max_uzs": 28000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Шахзод Юсупов",
+   "recruiter_phone": "+998906058628",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 12,
+   "locations": [
+    {
+     "city": "samarkand",
+     "address": null,
+     "lat": 39.6326,
+     "lng": 66.93639,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 18000000.0,
+     "max": 28000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "aml",
+     "name": "AML",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "kyc",
+     "name": "KYC",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "zakonodatelstvo-ruz",
+     "name": "Законодательство РУз",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "ipoteka-bank",
+   "category": "banking",
+   "title": "Менеджер по корпоративным клиентам",
+   "slug": "menedzer-po-korporativnym-klientam-ipoteka-bank-10",
+   "description": "## О роли\nКоманде банка нужен специалист: «Менеджер по корпоративным клиентам».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "mid",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 14000000,
+   "salary_max_uzs": 22000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Шахзод Юсупов",
+   "recruiter_phone": "+998904596699",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 12,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.27205,
+     "lng": 69.31372,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 14000000.0,
+     "max": 22000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "prodazi",
+     "name": "Продажи",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "kreditnyi-analiz",
+     "name": "Кредитный анализ",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "peregovory",
+     "name": "Переговоры",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "turonbank",
+   "category": "banking",
+   "title": "Кредитный аналитик (МСБ)",
+   "slug": "kreditnyi-analitik-msb-turonbank-28",
+   "description": "## О роли\nКоманде банка нужен специалист: «Кредитный аналитик (МСБ)».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "mid",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 12000000,
+   "salary_max_uzs": 18000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Шахзод Юсупов",
+   "recruiter_phone": "+998902507362",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 12,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.3379,
+     "lng": 69.3476,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 12000000.0,
+     "max": 18000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "kreditnyi-analiz",
+     "name": "Кредитный анализ",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "excel",
+     "name": "Excel",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "msfo",
+     "name": "МСФО",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "nbu",
+   "category": "banking",
+   "title": "Аналитик данных (Power BI)",
+   "slug": "analitik-dannyx-power-bi-nbu-24",
+   "description": "## О роли\nКоманде банка нужен специалист: «Аналитик данных (Power BI)».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "mid",
+   "work_mode": "office",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 14000000,
+   "salary_max_uzs": 22000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Азиза Каримова",
+   "recruiter_phone": "+998905390683",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 13,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.3508,
+     "lng": 69.24813,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 14000000.0,
+     "max": 22000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "sql",
+     "name": "SQL",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "power-bi",
+     "name": "Power BI",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "excel",
+     "name": "Excel",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "tbc-bank",
+   "category": "banking",
+   "title": "Специалист по работе с клиентами",
+   "slug": "specialist-po-rabote-s-klientami-tbc-bank-14",
+   "description": "## О роли\nКоманде банка нужен специалист: «Специалист по работе с клиентами».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "junior",
+   "work_mode": "hybrid",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 6000000,
+   "salary_max_uzs": 9000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Малика Рахимова",
+   "recruiter_phone": "+998901015676",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 13,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.34805,
+     "lng": 69.34074,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 6000000.0,
+     "max": 9000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "prodazi",
+     "name": "Продажи",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "obsluzivanie-klientov",
+     "name": "Обслуживание клиентов",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "colvir",
+     "name": "Colvir",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  },
+  {
+   "company": "agrobank",
+   "category": "banking",
+   "title": "Специалист по SWIFT-платежам",
+   "slug": "specialist-po-swift-platezam-agrobank-11",
+   "description": "## О роли\nКоманде банка нужен специалист: «Специалист по SWIFT-платежам».\n\n## Задачи\n- Работа с клиентами и документами банка\n- Подготовка отчётов\n- Взаимодействие с другими подразделениями\n\n## Условия\n- Официальное трудоустройство\n- Обучение за счёт банка",
+   "experience_level": "mid",
+   "work_mode": "hybrid",
+   "work_type": "full_time",
+   "apply_method": "internal",
+   "apply_url": null,
+   "apply_email": null,
+   "salary_min_uzs": 10000000,
+   "salary_max_uzs": 15000000,
+   "responsibilities": "- Работа с клиентами банка\n- Подготовка отчётности",
+   "requirements": "- Опыт в банке от 1 года\n- Знание нормативов ЦБ РУз",
+   "nice_to_have": null,
+   "benefits": [
+    "dms",
+    "courses",
+    "lunch"
+   ],
+   "languages": [
+    {
+     "code": "ru",
+     "level": "B2"
+    },
+    {
+     "code": "uz",
+     "level": "C1"
+    }
+   ],
+   "interview_steps": [
+    "HR",
+    "Интервью с руководителем",
+    "Оффер"
+   ],
+   "work_schedule": null,
+   "hours_per_week": null,
+   "probation_months": null,
+   "vacancies_count": 1,
+   "team_size": null,
+   "education_level": null,
+   "travel_required": null,
+   "accepts_students": false,
+   "accepts_disabled": false,
+   "recruiter_name": "Малика Рахимова",
+   "recruiter_phone": "+998909230498",
+   "recruiter_telegram": null,
+   "contact_visibility": "applicants",
+   "days_ago": 13,
+   "locations": [
+    {
+     "city": "tashkent",
+     "address": null,
+     "lat": 41.2846,
+     "lng": 69.29286,
+     "is_primary": true
+    }
+   ],
+   "salaries": [
+    {
+     "employment_type": "permanent",
+     "currency": "UZS",
+     "min": 10000000.0,
+     "max": 15000000.0,
+     "period": "month",
+     "is_gross": true
+    }
+   ],
+   "skills": [
+    {
+     "slug": "swift",
+     "name": "SWIFT",
+     "level": 3,
+     "is_required": true,
+     "sort": 0
+    },
+    {
+     "slug": "payments",
+     "name": "Payments",
+     "level": 4,
+     "is_required": true,
+     "sort": 1
+    },
+    {
+     "slug": "angliiskii-b2",
+     "name": "Английский B2",
+     "level": 3,
+     "is_required": false,
+     "sort": 2
+    }
+   ]
+  }
+ ]
+}

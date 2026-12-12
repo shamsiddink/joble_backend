@@ -10,6 +10,7 @@ use App\Http\Requests\AddMemberRequest;
 use App\Http\Requests\CompanyRequest;
 use App\Http\Resources\CompanyResource;
 use App\Http\Resources\MemberResource;
+use App\Models\Bank;
 use App\Models\Company;
 use App\Models\User;
 use App\Services\AuditLogger;
@@ -40,10 +41,20 @@ class CompanyController extends Controller
     public function store(CompanyRequest $request): JsonResponse
     {
         $user = $request->user();
+        $bankId = Bank::idBySlug($request->validated('bank_key'));
 
-        $company = DB::transaction(function () use ($request, $user) {
-            $company = new Company($request->validated());
+        // Банк из справочника уже есть на площадке (его вакансии загружены заранее) — без дубля карточки
+        if ($bankId) {
+            $existing = Company::where('bank_id', $bankId)->orderBy('id')->first();
+            if ($existing) {
+                return $this->claim($request, $existing);
+            }
+        }
+
+        $company = DB::transaction(function () use ($request, $user, $bankId) {
+            $company = new Company($this->fields($request));
             $company->slug = $request->input('slug') ?: $this->uniqueSlug($request->input('name'));
+            $company->bank_id = $bankId;
             $company->status = CompanyStatus::Pending;
             $company->save();
             $company->members()->attach($user->id, ['role' => CompanyRole::Owner->value]);
@@ -53,6 +64,32 @@ class CompanyController extends Controller
         });
 
         return (new CompanyResource($user->companies()->find($company->id)))->response()->setStatusCode(201);
+    }
+
+    /**
+     * Первый рекрутер банка забирает уже существующую карточку банка вместо того, чтобы создавать дубль.
+     * Если у банка уже есть команда — новый сотрудник должен попросить владельца добавить его.
+     * Права на банк подтверждаются заново: карточка уходит в «на проверке», пока её не подтвердит модератор.
+     */
+    private function claim(CompanyRequest $request, Company $company): JsonResponse
+    {
+        $user = $request->user();
+        abort_if(
+            $company->members()->exists(),
+            409,
+            'Этот банк уже зарегистрирован на площадке. Попросите администратора банка добавить вас в команду.',
+        );
+
+        DB::transaction(function () use ($request, $user, $company) {
+            $company->fill(collect($this->fields($request))->except('slug')->all());
+            $company->forceFill(['status' => CompanyStatus::Pending, 'verified_at' => null])->save();
+            $company->members()->attach($user->id, ['role' => CompanyRole::Owner->value]);
+            $this->audit->log($user, $company, 'claimed');
+        });
+        // Название могло поменяться — обновляем поиск по вакансиям банка
+        app(OfferIndexer::class)->rebuildSearchForCompany($company->id);
+
+        return (new CompanyResource($this->withRole($request, $company)))->response()->setStatusCode(201);
     }
 
     public function show(Request $request, Company $company): CompanyResource
@@ -66,12 +103,31 @@ class CompanyController extends Controller
     {
         Gate::authorize('update', $company);
 
-        $company->fill($request->validated());
+        $company->fill($this->fields($request));
+
+        // Сменили банк из справочника: права на новый банк подтверждаются заново
+        if ($request->has('bank_key')) {
+            $company->bank_id = Bank::idBySlug($request->validated('bank_key'));
+            if ($company->isDirty('bank_id')) {
+                $company->verified_at = null;
+                $company->status = CompanyStatus::Pending;
+            }
+        }
+
         $dirty = array_keys($company->getDirty());
-        $company->save();
+        DB::transaction(function () use ($company, $dirty) {
+            $company->save();
+            // bank_id денормализован в вакансиях (лента банков, счётчики) — переносим вслед за компанией
+            if (in_array('bank_id', $dirty, true)) {
+                DB::table('offers')->where('company_id', $company->id)->update(['bank_id' => $company->bank_id]);
+            }
+        });
 
         if (in_array('name', $dirty, true)) {
             $indexer->rebuildSearchForCompany($company->id);
+        }
+        if (in_array('bank_id', $dirty, true)) {
+            $indexer->refreshCounters();
         }
         $this->audit->log($request->user(), $company, 'updated', ['fields' => $dirty]);
 
@@ -120,6 +176,12 @@ class CompanyController extends Controller
         $this->audit->log($request->user(), $company, 'member_removed', ['user_id' => $user->id]);
 
         return response()->noContent();
+    }
+
+    /** Поля компании из запроса: bank_key в таблице не хранится — он превращается в bank_id */
+    private function fields(CompanyRequest $request): array
+    {
+        return collect($request->validated())->except('bank_key')->all();
     }
 
     private function withRole(Request $request, Company $company): Company

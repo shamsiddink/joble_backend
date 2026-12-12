@@ -15,13 +15,21 @@ class Company extends Model
 {
     use BelongsToTenant, SoftDeletes;
 
-    protected $fillable = ['slug', 'name', 'legal_name', 'tin', 'website', 'description', 'size_range'];
+    protected $fillable = [
+        'slug', 'name', 'legal_name', 'tin', 'website', 'description', 'size_range',
+        // Профиль банка (онбординг рекрутера)
+        'brand_color', 'tagline', 'founded_year', 'headquarters', 'branches_count',
+        'phone', 'hr_email', 'telegram', 'instagram', 'benefits',
+    ];
 
     protected function casts(): array
     {
         return [
             'status' => CompanyStatus::class,
             'verified_at' => 'datetime',
+            'benefits' => 'array',
+            'founded_year' => 'integer',
+            'branches_count' => 'integer',
         ];
     }
 

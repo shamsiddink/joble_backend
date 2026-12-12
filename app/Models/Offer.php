@@ -10,6 +10,7 @@ use App\Enums\OfferStatus;
 use App\Enums\WorkMode;
 use App\Enums\WorkType;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -48,6 +49,7 @@ class Offer extends Model
             'languages' => 'array',
             'interview_steps' => 'array',
             'screening_questions' => 'array',
+            'promotion_perks' => 'array',
             'accepts_students' => 'boolean',
             'is_featured' => 'boolean',
             'accepts_disabled' => 'boolean',
@@ -122,5 +124,44 @@ class Offer extends Model
     public function isFeatured(): bool
     {
         return $this->featured_until !== null && $this->featured_until->isFuture();
+    }
+
+    /** Подпись бейджа: обрезаем до размера колонки, пустая строка — как «нет подписи» */
+    protected function promotionLabel(): Attribute
+    {
+        return Attribute::set(fn (?string $value) => filled($value) ? mb_substr(trim($value), 0, 40) : null);
+    }
+
+    /** Выгоды спецпредложения: не больше 6 пунктов по 40 символов — чтобы карточка не разъезжалась */
+    protected function promotionPerks(): Attribute
+    {
+        return Attribute::set(fn ($value) => json_encode(
+            collect(is_array($value) ? $value : (json_decode((string) $value, true) ?? []))
+                ->map(fn ($perk) => mb_substr(trim((string) $perk), 0, 40))
+                ->filter()
+                ->take(6)
+                ->values()
+                ->all(),
+            JSON_UNESCAPED_UNICODE,
+        ));
+    }
+
+    /**
+     * Спецпредложение для карточки и карусели: действует, пока вакансия «в топе» (featured_until).
+     * Поля promotion_* задаёт только модератор в админке — работодатель через API их не меняет.
+     *
+     * @return array{kind: string, perks: list<string>, label: ?string}|null
+     */
+    public function promotion(): ?array
+    {
+        if ($this->promotion_kind === null || ! $this->isFeatured()) {
+            return null;
+        }
+
+        return [
+            'kind' => $this->promotion_kind,
+            'perks' => array_values(array_filter((array) ($this->promotion_perks ?? []), fn ($perk) => filled($perk))),
+            'label' => filled($this->promotion_label) ? $this->promotion_label : null,
+        ];
     }
 }

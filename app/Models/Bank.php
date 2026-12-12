@@ -22,6 +22,35 @@ class Bank extends Model
         ];
     }
 
+    /** @var array<int, string>|null */
+    private static ?array $slugs = null;
+
+    /**
+     * slug банка по id — для поля bank_key в ответах. Справочник маленький: читаем его один раз
+     * за запрос, а не по запросу на каждую карточку ленты.
+     */
+    public static function slugById(?int $id): ?string
+    {
+        if ($id === null) {
+            return null;
+        }
+        self::$slugs ??= static::query()->pluck('slug', 'id')->all();
+
+        return self::$slugs[$id] ?? null;
+    }
+
+    /** id банка по slug (bank_key с фронта) */
+    public static function idBySlug(?string $slug): ?int
+    {
+        if ($slug === null || $slug === '') {
+            return null;
+        }
+        self::$slugs ??= static::query()->pluck('slug', 'id')->all();
+        $id = array_search($slug, self::$slugs, true);
+
+        return $id === false ? null : (int) $id;
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';

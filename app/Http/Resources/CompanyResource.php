@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Bank;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -27,6 +28,19 @@ class CompanyResource extends JsonResource
             'description' => $this->description,
             'size_range' => $this->size_range,
             'is_verified' => $this->verified_at !== null,
+            // Профиль банка: bank_key — slug банка из справочника (логотип и цвет на фронте, src/lib/banks.ts)
+            'bank_key' => Bank::slugById($this->bank_id),
+            'brand_color' => $this->brand_color,
+            'tagline' => $this->tagline,
+            'founded_year' => $this->founded_year,
+            'headquarters' => $this->headquarters,
+            'branches_count' => $this->branches_count,
+            'phone' => $this->phone,
+            'hr_email' => $this->hr_email,
+            'telegram' => $this->telegram,
+            'instagram' => $this->instagram,
+            'benefits' => $this->benefits ?? [],
+            'profile_completed' => $this->bank_id !== null && filled($this->tagline) && filled($this->description),
             'active_offers_count' => $this->when(isset($this->active_offers_count), fn () => (int) $this->active_offers_count),
             // Поля ниже видят только участники компании (кабинет работодателя)
             $this->mergeWhen($request->is('api/v1/employer/*', 'api/v1/admin/*'), fn () => [

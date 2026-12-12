@@ -23,7 +23,7 @@ switch ($Command) {
         if (Get-Command composer -ErrorAction SilentlyContinue) {
             composer install --no-dev --prefer-dist
         } else {
-            Write-Host 'composer не найден на хосте — поставьте его или соберите vendor другим способом' -ForegroundColor Yellow
+                        Write-Host 'composer not found on host - install it or build vendor another way' -ForegroundColor Yellow
         }
         $env:VENDOR_SOURCE = 'local'
         docker compose up -d --build

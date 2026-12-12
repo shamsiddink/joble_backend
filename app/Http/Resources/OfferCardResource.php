@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Bank;
 use App\Services\CurrencyConverter;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -35,6 +36,8 @@ class OfferCardResource extends JsonResource
                 'name' => $this->company->name,
                 'logo_url' => $this->company->logo_file_id ? route('files.logo', $this->company->slug) : null,
                 'is_verified' => $this->company->verified_at !== null,
+                // Банк из справочника, который выбрал рекрутер: фронт берёт по нему логотип и цвет
+                'bank_key' => Bank::slugById($this->company->bank_id),
             ],
             'category' => $this->category->slug,
             // Банк вакансии: лента направлений и логотип на карте
@@ -77,6 +80,8 @@ class OfferCardResource extends JsonResource
             ]),
             'skills' => $this->skills->take(5)->pluck('name'),
             'is_featured' => $this->isFeatured(),
+            // Спецпредложение (рамка в цвете банка, выгоды, карусель над лентой) — null, если не продвигается
+            'promotion' => $this->promotion(),
             'is_bookmarked' => $this->when(is_array($bookmarked), fn () => in_array($this->id, $bookmarked, true)),
             'published_at' => $this->published_at,
             'expires_at' => $this->expires_at,
