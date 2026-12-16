@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\OfferController as PublicOfferController;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\AdminCompanyResource;
 use App\Http\Resources\OfferResource;
+use App\Models\BankRequest;
 use App\Models\Company;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyVerification;
@@ -15,6 +16,7 @@ use App\Models\Offer;
 use App\Models\OfferReport;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\TeamInvitations;
 use App\Support\BankVerification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -55,6 +57,8 @@ class AdminPanelController extends Controller
             'offers_published' => Offer::where('status', OfferStatus::Published)->count(),
             'verifications_pending' => CompanyVerification::where('status', CompanyVerification::PENDING_REVIEW)->count(),
             'reports_open' => OfferReport::open()->count(),
+            'bank_requests_new' => BankRequest::where('status', 'new')->count(),
+            'invitations_pending' => CompanyInvitation::pending()->count(),
             'companies_total' => (int) $companies->total,
             'companies_verified' => (int) $companies->verified,
             'companies_blocked' => (int) $companies->blocked,
@@ -138,6 +142,7 @@ class AdminPanelController extends Controller
                 'members' => $members,
                 'offers' => $offers,
                 'invites' => CompanyInvitation::where('company_id', $company->id)->pending()->count(),
+                'seats' => app(TeamInvitations::class)->seats($company),
                 'verifications' => $verifications,
             ],
         ]);

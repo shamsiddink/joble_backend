@@ -259,4 +259,134 @@ class AdminPanelPaths
             new OA\Response(ref: '#/components/responses/NotFound', response: 404),
         ])]
     public function removeDomain() {}
+
+    // ---------- Подключение банков ----------
+
+    #[OA\Get(path: '/admin/bank-requests', operationId: 'adminBankRequests', summary: 'Заявки банков на подключение', security: self::AUTH, tags: ['Admin'],
+        description: 'open — новые и в работе. В meta.counts — число заявок по каждому статусу.',
+        parameters: [
+            new OA\Parameter(name: 'status', in: 'query', schema: new OA\Schema(type: 'string', default: 'open', enum: ['open', 'new', 'in_progress', 'connected', 'rejected', 'all'])),
+            new OA\Parameter(name: 'q', in: 'query', description: 'Организация, контакт, почта, телефон', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(ref: '#/components/parameters/Page'),
+            new OA\Parameter(ref: '#/components/parameters/PerPage'),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(properties: [
+                new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: '#/components/schemas/AdminBankRequest')),
+                new OA\Property(property: 'meta', allOf: [
+                    new OA\Schema(ref: '#/components/schemas/PageMeta'),
+                    new OA\Schema(properties: [new OA\Property(property: 'counts', type: 'object', example: ['new' => 2, 'in_progress' => 1, 'connected' => 5, 'rejected' => 0])]),
+                ]),
+            ])),
+            new OA\Response(ref: '#/components/responses/Forbidden', response: 403),
+        ])]
+    public function bankRequests() {}
+
+    #[OA\Patch(path: '/admin/bank-requests/{id}', operationId: 'adminBankRequestUpdate', summary: 'Статус и заметка по заявке', security: self::AUTH, tags: ['Admin'],
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(properties: [
+            new OA\Property(property: 'status', type: 'string', enum: ['new', 'in_progress', 'connected', 'rejected']),
+            new OA\Property(property: 'admin_note', type: 'string', nullable: true, maxLength: 2000),
+        ])),
+        responses: [
+            new OA\Response(response: 200, description: 'OK'),
+            new OA\Response(ref: '#/components/responses/ValidationError', response: 422),
+        ])]
+    public function updateBankRequest() {}
+
+    #[OA\Delete(path: '/admin/bank-requests/{id}', operationId: 'adminBankRequestDelete', summary: 'Удалить заявку (спам)', security: self::AUTH, tags: ['Admin'],
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        responses: [new OA\Response(ref: '#/components/responses/NoContent', response: 204)])]
+    public function deleteBankRequest() {}
+
+    #[OA\Get(path: '/admin/invitations', operationId: 'adminInvitations', summary: 'Приглашения в команды банков', security: self::AUTH, tags: ['Admin'],
+        parameters: [
+            new OA\Parameter(name: 'status', in: 'query', schema: new OA\Schema(type: 'string', default: 'pending', enum: ['pending', 'accepted', 'revoked', 'expired', 'all'])),
+            new OA\Parameter(name: 'q', in: 'query', description: 'Почта или название банка', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'company_id', in: 'query', schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(ref: '#/components/parameters/Page'),
+            new OA\Parameter(ref: '#/components/parameters/PerPage'),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(properties: [
+                new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: '#/components/schemas/AdminInvitation')),
+                new OA\Property(property: 'meta', ref: '#/components/schemas/PageMeta'),
+            ])),
+            new OA\Response(ref: '#/components/responses/Forbidden', response: 403),
+        ])]
+    public function invitations() {}
+
+    #[OA\Post(path: '/admin/invitations', operationId: 'adminInvite', summary: 'Пригласить в команду банка (в т.ч. владельца)', security: self::AUTH, tags: ['Admin'],
+        description: 'Банк — company_id, или bank_key из справочника (карточка банка создаётся, если её ещё нет), или company_name для организации вне справочника. Приглашение от администратора подтверждает банк. Письмо уходит на почту; url возвращается один раз. bank_request_id переводит заявку «в работу» с пометкой.',
+        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(required: ['email', 'role'], properties: [
+            new OA\Property(property: 'company_id', type: 'integer', nullable: true),
+            new OA\Property(property: 'bank_key', type: 'string', nullable: true, example: 'kapital'),
+            new OA\Property(property: 'company_name', type: 'string', nullable: true, maxLength: 150),
+            new OA\Property(property: 'email', type: 'string', format: 'email', example: 'hr@kapitalbank.uz'),
+            new OA\Property(property: 'role', type: 'string', enum: ['owner', 'admin', 'recruiter']),
+            new OA\Property(property: 'bank_request_id', type: 'integer', nullable: true),
+        ])),
+        responses: [
+            new OA\Response(response: 201, description: 'Приглашение отправлено', content: new OA\JsonContent(properties: [
+                new OA\Property(property: 'data', ref: '#/components/schemas/AdminInvitation'),
+                new OA\Property(property: 'url', type: 'string', format: 'uri', description: 'Ссылка-приглашение, показывается один раз'),
+            ])),
+            new OA\Response(ref: '#/components/responses/Forbidden', response: 403),
+            new OA\Response(ref: '#/components/responses/ValidationError', response: 422),
+        ])]
+    public function invite() {}
+
+    #[OA\Post(path: '/admin/invitations/{id}/revoke', operationId: 'adminInvitationRevoke', summary: 'Отозвать приглашение', security: self::AUTH, tags: ['Admin'],
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        responses: [
+            new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', ref: '#/components/schemas/AdminInvitation')])),
+            new OA\Response(ref: '#/components/responses/ValidationError', response: 422),
+        ])]
+    public function revokeInvitation() {}
+
+    #[OA\Get(path: '/admin/members', operationId: 'adminMembers', summary: 'Команды банков', security: self::AUTH, tags: ['Admin'],
+        parameters: [
+            new OA\Parameter(name: 'q', in: 'query', description: 'Имя, почта или банк', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'company_id', in: 'query', schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'role', in: 'query', schema: new OA\Schema(type: 'string', enum: ['owner', 'admin', 'recruiter'])),
+            new OA\Parameter(ref: '#/components/parameters/Page'),
+            new OA\Parameter(ref: '#/components/parameters/PerPage'),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(properties: [
+                new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: '#/components/schemas/AdminMember')),
+                new OA\Property(property: 'meta', ref: '#/components/schemas/PageMeta'),
+            ])),
+            new OA\Response(ref: '#/components/responses/Forbidden', response: 403),
+        ])]
+    public function members() {}
+
+    #[OA\Patch(path: '/admin/members/{id}', operationId: 'adminMemberUpdate', summary: 'Сменить роль в команде', security: self::AUTH, tags: ['Admin'],
+        description: 'Единственного владельца банка понизить нельзя (422) — сначала назначьте другого владельца.',
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(required: ['role'], properties: [
+            new OA\Property(property: 'role', type: 'string', enum: ['owner', 'admin', 'recruiter']),
+        ])),
+        responses: [
+            new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', ref: '#/components/schemas/AdminMember')])),
+            new OA\Response(ref: '#/components/responses/ValidationError', response: 422),
+        ])]
+    public function updateMember() {}
+
+    #[OA\Delete(path: '/admin/members/{id}', operationId: 'adminMemberRemove', summary: 'Убрать из команды банка', security: self::AUTH, tags: ['Admin'],
+        description: 'Доступ к откликам и резюме банка закрывается сразу, аккаунт остаётся.',
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        responses: [new OA\Response(ref: '#/components/responses/NoContent', response: 204)])]
+    public function removeMember() {}
+
+    #[OA\Patch(path: '/admin/companies/{company}/seats', operationId: 'adminCompanySeats', summary: 'Лимит мест в команде банка', security: self::AUTH, tags: ['Admin'],
+        parameters: [new OA\Parameter(ref: '#/components/parameters/CompanyId')],
+        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(required: ['seats_limit'], properties: [
+            new OA\Property(property: 'seats_limit', type: 'integer', minimum: 1, maximum: 500),
+        ])),
+        responses: [
+            new OA\Response(response: 200, description: 'OK', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', ref: '#/components/schemas/TeamSeats')])),
+            new OA\Response(ref: '#/components/responses/ValidationError', response: 422),
+        ])]
+    public function seats() {}
 }

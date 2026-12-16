@@ -15,6 +15,8 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'offers_published', type: 'integer'),
     new OA\Property(property: 'verifications_pending', type: 'integer', description: 'Заявок на проверку банка ждут решения'),
     new OA\Property(property: 'reports_open', type: 'integer', description: 'Открытых жалоб'),
+    new OA\Property(property: 'bank_requests_new', type: 'integer', description: 'Новых заявок банков на подключение'),
+    new OA\Property(property: 'invitations_pending', type: 'integer', description: 'Неистёкших приглашений в команды'),
     new OA\Property(property: 'companies_total', type: 'integer'),
     new OA\Property(property: 'companies_verified', type: 'integer'),
     new OA\Property(property: 'companies_blocked', type: 'integer'),
@@ -55,6 +57,7 @@ use OpenApi\Attributes as OA;
             new OA\Property(property: 'created_at', type: 'string', format: 'date-time', nullable: true),
         ])),
         new OA\Property(property: 'invites', type: 'integer', description: 'Неистёкших приглашений в команду'),
+        new OA\Property(property: 'seats', ref: '#/components/schemas/TeamSeats'),
         new OA\Property(property: 'verifications', type: 'array', description: 'Последние 20 заявок на проверку', items: new OA\Items(properties: [
             new OA\Property(property: 'id', type: 'integer'),
             new OA\Property(property: 'method', type: 'string', enum: ['corporate_email', 'manual']),
@@ -145,5 +148,62 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'id', type: 'integer'),
     new OA\Property(property: 'bank_slug', type: 'string', example: 'kapital', description: 'slug банка из справочника banks'),
     new OA\Property(property: 'domain', type: 'string', example: 'kapitalbank.uz'),
+])]
+#[OA\Schema(schema: 'AdminBankRequest', description: 'Заявка банка на подключение', properties: [
+    new OA\Property(property: 'id', type: 'integer'),
+    new OA\Property(property: 'bank_key', type: 'string', nullable: true, example: 'kapital'),
+    new OA\Property(property: 'bank_name', type: 'string', nullable: true),
+    new OA\Property(property: 'organization', type: 'string'),
+    new OA\Property(property: 'contact_name', type: 'string'),
+    new OA\Property(property: 'position', type: 'string', nullable: true),
+    new OA\Property(property: 'email', type: 'string'),
+    new OA\Property(property: 'phone', type: 'string'),
+    new OA\Property(property: 'note', type: 'string', nullable: true),
+    new OA\Property(property: 'status', type: 'string', enum: ['new', 'in_progress', 'connected', 'rejected']),
+    new OA\Property(property: 'admin_note', type: 'string', nullable: true),
+    new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
+    new OA\Property(property: 'company', nullable: true, description: 'Карточка этого банка на площадке, если уже есть', properties: [
+        new OA\Property(property: 'id', type: 'integer'),
+        new OA\Property(property: 'name', type: 'string'),
+        new OA\Property(property: 'is_verified', type: 'boolean'),
+        new OA\Property(property: 'members_count', type: 'integer'),
+    ], type: 'object'),
+])]
+#[OA\Schema(schema: 'AdminInvitation', properties: [
+    new OA\Property(property: 'id', type: 'integer'),
+    new OA\Property(property: 'email', type: 'string'),
+    new OA\Property(property: 'role', type: 'string', enum: ['owner', 'admin', 'recruiter']),
+    new OA\Property(property: 'status', type: 'string', enum: ['pending', 'accepted', 'revoked', 'expired']),
+    new OA\Property(property: 'company', nullable: true, properties: [
+        new OA\Property(property: 'id', type: 'integer'),
+        new OA\Property(property: 'name', type: 'string'),
+        new OA\Property(property: 'bank_key', type: 'string', nullable: true),
+    ], type: 'object'),
+    new OA\Property(property: 'invited_by', nullable: true, properties: [
+        new OA\Property(property: 'name', type: 'string', nullable: true),
+        new OA\Property(property: 'email', type: 'string', nullable: true),
+    ], type: 'object'),
+    new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
+    new OA\Property(property: 'expires_at', type: 'string', format: 'date-time'),
+    new OA\Property(property: 'accepted_at', type: 'string', format: 'date-time', nullable: true),
+])]
+#[OA\Schema(schema: 'AdminMember', description: 'Участник команды банка', properties: [
+    new OA\Property(property: 'id', type: 'integer', description: 'id записи company_members'),
+    new OA\Property(property: 'role', type: 'string', enum: ['owner', 'admin', 'recruiter']),
+    new OA\Property(property: 'created_at', type: 'string', format: 'date-time', nullable: true),
+    new OA\Property(property: 'company', properties: [
+        new OA\Property(property: 'id', type: 'integer'),
+        new OA\Property(property: 'name', type: 'string'),
+        new OA\Property(property: 'bank_key', type: 'string', nullable: true),
+        new OA\Property(property: 'is_verified', type: 'boolean'),
+    ], type: 'object'),
+    new OA\Property(property: 'user', properties: [
+        new OA\Property(property: 'id', type: 'integer'),
+        new OA\Property(property: 'full_name', type: 'string', nullable: true),
+        new OA\Property(property: 'email', type: 'string'),
+        new OA\Property(property: 'phone', type: 'string', nullable: true),
+        new OA\Property(property: 'is_blocked', type: 'boolean'),
+        new OA\Property(property: 'last_login_at', type: 'string', format: 'date-time', nullable: true),
+    ], type: 'object'),
 ])]
 class AdminSchemas {}

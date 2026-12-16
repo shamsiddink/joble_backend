@@ -276,6 +276,18 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('verified-domains', [Admin\VerificationController::class, 'domains'])->name('domains.index');
         Route::post('verified-domains', [Admin\VerificationController::class, 'addDomain'])->name('domains.store');
         Route::delete('verified-domains/{domain}', [Admin\VerificationController::class, 'removeDomain'])->name('domains.destroy');
+
+        // Подключение банков: заявки с сайта, приглашения в команды, команды банков
+        Route::get('bank-requests', [Admin\BankConnectionController::class, 'requests'])->name('bank-requests.index');
+        Route::patch('bank-requests/{bankRequest}', [Admin\BankConnectionController::class, 'updateRequest'])->whereNumber('bankRequest')->name('bank-requests.update');
+        Route::delete('bank-requests/{bankRequest}', [Admin\BankConnectionController::class, 'destroyRequest'])->whereNumber('bankRequest')->name('bank-requests.destroy');
+        Route::get('invitations', [Admin\BankConnectionController::class, 'invitationList'])->name('invitations.index');
+        Route::post('invitations', [Admin\BankConnectionController::class, 'invite'])->name('invitations.store');
+        Route::post('invitations/{invitation}/revoke', [Admin\BankConnectionController::class, 'revoke'])->whereNumber('invitation')->name('invitations.revoke');
+        Route::get('members', [Admin\BankConnectionController::class, 'members'])->name('members.index');
+        Route::patch('members/{member}', [Admin\BankConnectionController::class, 'updateMember'])->whereNumber('member')->name('members.update');
+        Route::delete('members/{member}', [Admin\BankConnectionController::class, 'removeMember'])->whereNumber('member')->name('members.destroy');
+        Route::patch('companies/{company}/seats', [Admin\BankConnectionController::class, 'seats'])->name('companies.seats');
     });
 });
 
