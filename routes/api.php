@@ -288,6 +288,18 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::patch('members/{member}', [Admin\BankConnectionController::class, 'updateMember'])->whereNumber('member')->name('members.update');
         Route::delete('members/{member}', [Admin\BankConnectionController::class, 'removeMember'])->whereNumber('member')->name('members.destroy');
         Route::patch('companies/{company}/seats', [Admin\BankConnectionController::class, 'seats'])->name('companies.seats');
+
+        // Разделы админки :8080 (AdminRegistry) для /admin на сайте: справочники, данные, полное редактирование
+        Route::get('resources', [Admin\ResourceApiController::class, 'index'])->name('resources.index');
+        Route::prefix('resources/{resource}')->where(['resource' => '[a-z-]+'])->name('resources.')->group(function () {
+            Route::get('schema', [Admin\ResourceApiController::class, 'schema'])->name('schema');
+            Route::get('/', [Admin\ResourceApiController::class, 'list'])->name('list');
+            Route::post('/', [Admin\ResourceApiController::class, 'store'])->name('store');
+            Route::get('{id}', [Admin\ResourceApiController::class, 'show'])->whereNumber('id')->name('show');
+            Route::post('{id}', [Admin\ResourceApiController::class, 'update'])->whereNumber('id')->name('update');
+            Route::delete('{id}', [Admin\ResourceApiController::class, 'destroy'])->whereNumber('id')->name('destroy');
+            Route::post('{id}/actions/{action}', [Admin\ResourceApiController::class, 'action'])->whereNumber('id')->where('action', '[a-z_]+')->name('action');
+        });
     });
 });
 

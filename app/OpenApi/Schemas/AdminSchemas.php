@@ -89,6 +89,7 @@ use OpenApi\Attributes as OA;
             new OA\Property(property: 'phone', type: 'string', nullable: true),
         ], type: 'object'),
         new OA\Property(property: 'updated_at', type: 'string', format: 'date-time', nullable: true),
+        new OA\Property(property: 'record_id', type: 'integer', description: 'Числовой id — для /admin/resources/offers/{id}'),
     ], type: 'object'),
 ])]
 #[OA\Schema(schema: 'AdminUser', properties: [

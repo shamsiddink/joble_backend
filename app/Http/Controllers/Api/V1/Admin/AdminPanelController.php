@@ -182,6 +182,8 @@ class AdminPanelController extends Controller
                     'phone' => $offer->author->phone,
                 ] : null,
                 'updated_at' => $offer->updated_at?->toIso8601String(),
+                // Числовой id — для полной формы правки (/admin/r/offers/{id})
+                'record_id' => $offer->id,
             ],
         ]);
     }

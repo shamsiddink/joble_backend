@@ -2011,6 +2011,317 @@
                 ]
             }
         },
+        "/admin/resources": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Разделы админки",
+                "description": "Для меню: key, title, group (core | directory | data), can_create.",
+                "operationId": "adminResources",
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/resources/{resource}/schema": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Описание раздела",
+                "description": "Колонки, поля формы (type: text, textarea, number, color, select, relation, boolean, list, translations, datetime, file; options для select и relation; required — с учётом обязательных колонок базы), фильтры с вариантами, действия, права (can_create, can_edit, can_delete).",
+                "operationId": "adminResourceSchema",
+                "parameters": [
+                    {
+                        "name": "resource",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "categories"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/resources/{resource}": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Список записей раздела",
+                "description": "Поиск по колонкам раздела (переводимые названия — по всем языкам). Фильтры — параметрами с ключами из schema.filters. Ячейки — данные: type text | status (text, tone) | bool | date | image (url, bank_key) | empty; href — ссылка на страницу сайта.",
+                "operationId": "adminResourceList",
+                "parameters": [
+                    {
+                        "name": "resource",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/Page"
+                    },
+                    {
+                        "$ref": "#/components/parameters/PerPage"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK, data: [{id, label, cells}], meta: {total, current_page, last_page}"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Создать запись",
+                "description": "multipart/form-data, как форма :8080: переводы — name_uz, name_ru, name_en; список — через запятую; флажок — 1 (неотмеченный не присылают); дата — по Ташкенту, YYYY-MM-DDTHH:mm; файл логотипа — PNG, JPG, WEBP или SVG.",
+                "operationId": "adminResourceStore",
+                "parameters": [
+                    {
+                        "name": "resource",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Создано: data {id, label, values, files, status}"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/resources/{resource}/{id}": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Запись для формы",
+                "description": "values — значения полей в том виде, в каком их отправляет форма; files — ссылки на загруженные логотипы.",
+                "operationId": "adminResourceShow",
+                "parameters": [
+                    {
+                        "name": "resource",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Сохранить запись",
+                "description": "POST, а не PUT: PHP не разбирает multipart в PUT. Формат — как при создании. Себе нельзя снять права администратора или заблокировать себя (422); блокировка пользователя закрывает все его сессии.",
+                "operationId": "adminResourceUpdate",
+                "parameters": [
+                    {
+                        "name": "resource",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Удалить запись",
+                "description": "Если на запись ссылаются другие данные — 422 с советом сделать её неактивной.",
+                "operationId": "adminResourceDestroy",
+                "parameters": [
+                    {
+                        "name": "resource",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/NoContent"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/resources/{resource}/{id}/actions/{action}": {
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Действие над записью",
+                "description": "Вакансии: approve, reject, pause, close (публикуются только вакансии подтверждённого банка). Компании: verify, block.",
+                "operationId": "adminResourceAction",
+                "parameters": [
+                    {
+                        "name": "resource",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "action",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/auth/register": {
             "post": {
                 "tags": [
@@ -8482,6 +8793,10 @@
                                 "type": "string",
                                 "format": "date-time",
                                 "nullable": true
+                            },
+                            "record_id": {
+                                "description": "Числовой id — для /admin/resources/offers/{id}",
+                                "type": "integer"
                             }
                         },
                         "type": "object"
