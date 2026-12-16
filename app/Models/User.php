@@ -33,7 +33,8 @@ class User extends Authenticatable
 
     protected function email(): Attribute
     {
-        return Attribute::set(fn (string $value) => mb_strtolower(trim($value)));
+        // Почты может не быть: аккаунт через Telegram (почту добавят позже)
+        return Attribute::set(fn (?string $value) => $value === null || trim($value) === '' ? null : mb_strtolower(trim($value)));
     }
 
     public function candidateProfile(): HasOne
@@ -107,6 +108,27 @@ class User extends Authenticatable
     }
 
     /** Состоит хотя бы в одном подтверждённом банке — доступ к базе резюме и сообщениям работодателя */
+    /**
+     * Сотрудник банка (в команде хотя бы одного банка): входит только по коду на корпоративную почту.
+     * Пароль и соцсети ему закрыты — доступ держится на рабочем ящике: банк отключил почту уволенному,
+     * и к нам он тоже больше не войдёт.
+     */
+    public function isBankStaff(): bool
+    {
+        return $this->relationLoaded('companies') ? $this->companies->isNotEmpty() : $this->companies()->exists();
+    }
+
+    /** Можно ли войти по паролю: пароль задан и это не сотрудник банка */
+    public function usesPassword(): bool
+    {
+        return $this->password !== null && ! $this->isBankStaff();
+    }
+
+    public function socialAccounts(): HasMany
+    {
+        return $this->hasMany(SocialAccount::class);
+    }
+
     public function isVerifiedEmployer(): bool
     {
         return $this->companies()->whereNotNull('companies.verified_at')->exists();

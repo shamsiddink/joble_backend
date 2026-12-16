@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\BankVerification;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -11,7 +12,7 @@ class EnsureUserIsActive
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_if($request->user()?->is_blocked, 403, 'Account is blocked.');
+        abort_if($request->user()?->is_blocked, 403, BankVerification::text('Akkaunt bloklangan. Qoʻllab-quvvatlash xizmatiga yozing.', 'Аккаунт заблокирован. Напишите в поддержку.', 'Account is blocked. Contact support.'));
 
         return $next($request);
     }

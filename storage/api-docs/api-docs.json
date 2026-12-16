@@ -2409,6 +2409,7 @@
                     "Auth"
                 ],
                 "summary": "Вход по email и паролю",
+                "description": "Сотрудникам банков пароль закрыт: 422 с code=use_code — входить по коду (/auth/code/send).",
                 "operationId": "authLogin",
                 "requestBody": {
                     "required": true,
@@ -6889,6 +6890,507 @@
                 ]
             }
         },
+        "/auth/identify": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Как входить с этой почтой",
+                "description": "Первый шаг окна входа. code — сотрудник банка или почта на домене банка: только код. password — остальные: пароль, код или соцсети. Для неизвестной почты ответ тот же, что для существующей, — по нему нельзя узнать, кто зарегистрирован.",
+                "operationId": "authIdentify",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "hr@kapitalbank.uz"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "method": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "code",
+                                                        "password"
+                                                    ]
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/auth/code/send": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Отправить код входа на почту",
+                "description": "Шестизначный код, живёт 10 минут (JOBFLOW_LOGIN_CODE_TTL). Повторно — не чаще раза в минуту, не больше 6 в час на почту (429 с retry_after). Прежние коды этой почты перестают действовать. Ответ одинаковый для любой почты.",
+                "operationId": "authCodeSend",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Отправлен",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "resend_after": {
+                                            "type": "integer",
+                                            "example": 60
+                                        },
+                                        "ttl_minutes": {
+                                            "type": "integer",
+                                            "example": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "description": "Слишком часто",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "retry_after": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/code/verify": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Войти по коду",
+                "description": "Пять попыток на код, затем он сгорает. Если аккаунта с этой почтой ещё нет, он создаётся — нужно full_name; без него 422 с code=name_required, при этом код не тратится. Почта считается подтверждённой.",
+                "operationId": "authCodeVerify",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "code"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "482913"
+                                    },
+                                    "full_name": {
+                                        "description": "Только для новой почты",
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "locale": {
+                                        "type": "string",
+                                        "enum": [
+                                            "uz",
+                                            "ru",
+                                            "en"
+                                        ]
+                                    },
+                                    "device_name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Вход",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthToken"
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Аккаунт создан и выполнен вход",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthToken"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Аккаунт заблокирован",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                }
+            }
+        },
+        "/auth/social/providers": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Какие соцсети подключены",
+                "description": "Только провайдеры с заданными ключами (.env). telegram_bot — имя бота для виджета Telegram.",
+                "operationId": "socialProviders",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "providers": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "google",
+                                                            "github",
+                                                            "apple",
+                                                            "telegram"
+                                                        ]
+                                                    }
+                                                },
+                                                "telegram_bot": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "telegram_bot_id": {
+                                                    "description": "Для Telegram.Login.auth на сайте",
+                                                    "type": "integer",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/social/{provider}/redirect": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Войти через Google / GitHub / Apple",
+                "description": "Открывается в браузере: 302 к провайдеру. После входа провайдер вернёт на /auth/social/{provider}/callback, а оттуда — на сайт {JOBFLOW_SITE_URL}/auth/social?ticket=…&return=… (или ?error=…). return — только путь на сайте.",
+                "operationId": "socialRedirect",
+                "parameters": [
+                    {
+                        "name": "provider",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "google",
+                                "github",
+                                "apple"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "return",
+                        "in": "query",
+                        "description": "Куда вернуть на сайте, например /vacancies/123",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "К провайдеру"
+                    }
+                }
+            }
+        },
+        "/auth/social/{provider}/callback": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Возврат от провайдера",
+                "description": "Этот адрес указывают у провайдера как redirect URI: {APP_URL}/api/v1/auth/social/{provider}/callback. Google и GitHub приходят GET, Apple — POST-формой. Ошибки на сайте (?error=): state — ссылка устарела, denied — вход отменён, provider — провайдер не ответил, use_code — сотрудник банка, blocked — аккаунт заблокирован.",
+                "operationId": "socialCallback",
+                "parameters": [
+                    {
+                        "name": "provider",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "google",
+                                "github",
+                                "apple"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "На сайт с билетом или ошибкой"
+                    }
+                }
+            }
+        },
+        "/auth/social/exchange": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Обменять билет на токен",
+                "description": "Билет из адреса /auth/social?ticket=… одноразовый и живёт минуту — токен входа в адрес страницы не попадает.",
+                "operationId": "socialExchange",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "ticket"
+                                ],
+                                "properties": {
+                                    "ticket": {
+                                        "type": "string"
+                                    },
+                                    "device_name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Вход",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthToken"
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Аккаунт создан",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthToken"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Билет недействителен (code=ticket)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorWithCode"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/social/telegram": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Войти через Telegram",
+                "description": "Данные от Telegram Login Widget как есть. Подпись проверяется токеном бота, данные не старше суток. У аккаунта через Telegram почты нет — её можно добавить позже. Сотрудникам банков — 422 с code=use_code.",
+                "operationId": "socialTelegram",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id",
+                                    "auth_date",
+                                    "hash"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "integer"
+                                    },
+                                    "first_name": {
+                                        "type": "string"
+                                    },
+                                    "last_name": {
+                                        "type": "string"
+                                    },
+                                    "username": {
+                                        "type": "string"
+                                    },
+                                    "photo_url": {
+                                        "type": "string"
+                                    },
+                                    "auth_date": {
+                                        "type": "integer"
+                                    },
+                                    "hash": {
+                                        "type": "string"
+                                    },
+                                    "locale": {
+                                        "type": "string",
+                                        "enum": [
+                                            "uz",
+                                            "ru",
+                                            "en"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Вход",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthToken"
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Аккаунт создан",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthToken"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Подпись не сошлась (signature) или данные устарели (expired)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorWithCode"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Сотрудник банка (use_code)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorWithCode"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/bank-requests": {
             "post": {
                 "tags": [
@@ -7029,7 +7531,7 @@
                     "Bank connection"
                 ],
                 "summary": "Принять приглашение",
-                "description": "С токеном входа (Authorization: Bearer) — приглашение принимается в текущий аккаунт; почта аккаунта должна совпадать с почтой приглашения, тело запроса не нужно. Без токена — создаётся аккаунт с почтой приглашения (full_name, password, password_confirmation), в ответе приходит токен входа. Если аккаунт с этой почтой уже есть, гость получает 409 с code=login_required.",
+                "description": "С токеном входа (Authorization: Bearer) — приглашение принимается в текущий аккаунт; почта аккаунта должна совпадать с почтой приглашения, тело запроса не нужно. Без токена — создаётся аккаунт с почтой приглашения: нужно только full_name, пароля нет (сотрудник банка входит по коду на почту). В ответе — токен входа. Если аккаунт с этой почтой уже есть, гость получает 409 с code=login_required.",
                 "operationId": "invitationAccept",
                 "parameters": [
                     {
@@ -7051,15 +7553,6 @@
                                         "type": "string",
                                         "maxLength": 150,
                                         "example": "Азиза Каримова"
-                                    },
-                                    "password": {
-                                        "description": "Не короче 8 символов, буквы и цифры",
-                                        "type": "string",
-                                        "format": "password"
-                                    },
-                                    "password_confirmation": {
-                                        "type": "string",
-                                        "format": "password"
                                     },
                                     "locale": {
                                         "type": "string",
@@ -7916,8 +8409,16 @@
                         "type": "boolean"
                     },
                     "has_password": {
-                        "description": "false — вход только через внешний сервис; при удалении аккаунта пароль не нужен",
+                        "description": "false — входить паролем нельзя (пароля нет, вход через соцсеть или сотрудник банка); при удалении аккаунта пароль не нужен",
                         "type": "boolean"
+                    },
+                    "sign_in": {
+                        "description": "code — сотрудник банка: входит только по коду на корпоративную почту",
+                        "type": "string",
+                        "enum": [
+                            "code",
+                            "any"
+                        ]
                     },
                     "companies": {
                         "type": "array",
@@ -7966,6 +8467,10 @@
                     },
                     "user": {
                         "$ref": "#/components/schemas/User"
+                    },
+                    "is_new": {
+                        "description": "true — аккаунт только что создан (вход по коду или через соцсеть)",
+                        "type": "boolean"
                     }
                 },
                 "type": "object"
@@ -8211,8 +8716,10 @@
                         "type": "string"
                     },
                     "email": {
+                        "description": "Может не быть у аккаунта через Telegram",
                         "type": "string",
-                        "format": "email"
+                        "format": "email",
+                        "nullable": true
                     },
                     "phone": {
                         "type": "string",

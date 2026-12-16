@@ -12,6 +12,8 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'locale', type: 'string', enum: ['uz', 'ru', 'en']),
     new OA\Property(property: 'is_admin', type: 'boolean'),
     new OA\Property(property: 'email_verified', type: 'boolean'),
+    new OA\Property(property: 'has_password', type: 'boolean', description: 'false — входить паролем нельзя (пароля нет, вход через соцсеть или сотрудник банка); при удалении аккаунта пароль не нужен'),
+    new OA\Property(property: 'sign_in', type: 'string', enum: ['code', 'any'], description: 'code — сотрудник банка: входит только по коду на корпоративную почту'),
     new OA\Property(property: 'companies', type: 'array', items: new OA\Items(properties: [
         new OA\Property(property: 'id', type: 'integer'),
         new OA\Property(property: 'slug', type: 'string'),
@@ -25,6 +27,7 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'token', type: 'string', example: '1|pYk8bQ...'),
     new OA\Property(property: 'token_type', type: 'string', example: 'Bearer'),
     new OA\Property(property: 'user', ref: '#/components/schemas/User'),
+    new OA\Property(property: 'is_new', type: 'boolean', description: 'true — аккаунт только что создан (вход по коду или через соцсеть)'),
 ])]
 #[OA\Schema(schema: 'FileInfo', properties: [
     new OA\Property(property: 'name', type: 'string', example: 'cv.pdf'),
@@ -81,7 +84,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'status', type: 'string'),
     ], type: 'object'),
     new OA\Property(property: 'full_name', type: 'string'),
-    new OA\Property(property: 'email', type: 'string', format: 'email'),
+    new OA\Property(property: 'email', type: 'string', format: 'email', nullable: true, description: 'Может не быть у аккаунта через Telegram'),
     new OA\Property(property: 'phone', type: 'string', nullable: true),
     new OA\Property(property: 'cover_letter', type: 'string', nullable: true),
     new OA\Property(property: 'public_status', type: 'string', enum: ['sent', 'viewed', 'invited', 'rejected', 'withdrawn'],

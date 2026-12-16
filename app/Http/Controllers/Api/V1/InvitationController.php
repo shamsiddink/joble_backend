@@ -12,7 +12,6 @@ use App\Support\BankVerification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rules\Password;
 
 /**
  * Страница приглашения в команду банка (ссылка из письма, /invite/{token} на сайте).
@@ -40,7 +39,7 @@ class InvitationController extends Controller
                 'bank_key' => Bank::slugById($company->bank_id),
                 'logo_url' => $company->logo_file_id ? route('files.logo', $company->slug) : null,
             ],
-            // true — аккаунт с этой почтой уже есть: нужно войти; false — создать (имя и пароль)
+            // true — аккаунт с этой почтой уже есть: нужно войти (по коду); false — создать (только имя)
             'account_exists' => User::where('email', $invitation->email)->exists(),
         ]]);
     }
@@ -48,7 +47,8 @@ class InvitationController extends Controller
     /**
      * POST /invitations/{token}/accept
      *   с токеном входа — принимает приглашение в текущий аккаунт (почта должна совпадать);
-     *   без токена — создаёт аккаунт {full_name, password, password_confirmation} и сразу входит.
+     *   без токена — создаёт аккаунт {full_name} и сразу входит. Пароля нет: сотрудник банка входит
+     *   по коду на корпоративную почту, а то, что почта его, доказывает ссылка из письма.
      */
     public function accept(Request $request, string $token): JsonResponse
     {
@@ -71,20 +71,20 @@ class InvitationController extends Controller
             }
 
             $data = $request->validate([
-                'full_name' => ['required', 'string', 'max:150'],
-                'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+                'full_name' => ['required', 'string', 'min:2', 'max:150'],
                 'locale' => ['nullable', 'in:uz,ru,en'],
                 'device_name' => ['nullable', 'string', 'max:100'],
+            ], [
+                'full_name.*' => BankVerification::text('Ism va familiyangizni kiriting.', 'Укажите имя и фамилию.', 'Enter your full name.'),
             ]);
             $created = true;
         }
-        abort_if($user?->is_blocked, 403, 'Account is blocked.');
+        abort_if($user?->is_blocked, 403, BankVerification::text('Akkaunt bloklangan. Qoʻllab-quvvatlash xizmatiga yozing.', 'Аккаунт заблокирован. Напишите в поддержку.', 'Account is blocked. Contact support.'));
 
         $user = DB::transaction(function () use ($invitation, $user, $request) {
             $user ??= User::create([
                 'full_name' => $request->input('full_name'),
                 'email' => $invitation->email,
-                'password' => $request->input('password'),
                 'locale' => $request->input('locale', app()->getLocale()),
             ])->refresh();
 

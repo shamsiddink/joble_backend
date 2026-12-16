@@ -69,6 +69,14 @@ return [
         'auto_moderation' => (int) env('JOBFLOW_REPORTS_AUTO_MODERATION', 3),
     ],
 
+    // Вход по коду на почту (сотрудники банков — только так)
+    'login_code' => [
+        'ttl_minutes' => (int) env('JOBFLOW_LOGIN_CODE_TTL', 10),
+        'max_attempts' => 5,
+        'resend_seconds' => 60,
+        'per_hour' => 6,
+    ],
+
     'team' => [
         // false (по умолчанию) — банк подключает только администратор площадки приглашением владельца;
         // самому создать или «забрать» банк через POST /employer/companies нельзя

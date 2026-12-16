@@ -20,10 +20,10 @@ class AccountController extends Controller
         $user = $request->user();
 
         $request->validate([
-            'password' => [$user->password ? 'required' : 'nullable', 'string', 'max:255'],
+            'password' => [$user->usesPassword() ? 'required' : 'nullable', 'string', 'max:255'],
         ]);
 
-        if ($user->password && ! Hash::check((string) $request->input('password'), $user->password)) {
+        if ($user->usesPassword() && ! Hash::check((string) $request->input('password'), $user->password)) {
             throw ValidationException::withMessages(['password' => AccountDeletion::text(
                 'Parol notoʻgʻri.',
                 'Неверный пароль.',

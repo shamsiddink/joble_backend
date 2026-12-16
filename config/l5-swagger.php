@@ -53,8 +53,9 @@ return [
         'routes' => [
             /*
              * Route for accessing parsed swagger annotations.
+             * Не «docs»: в public/ лежит папка docs/, и nginx отдаёт её вместо маршрута (Swagger UI получал 404)
              */
-            'docs' => 'docs',
+            'docs' => 'openapi',
 
             /*
              * Route for Oauth2 authentication callback.

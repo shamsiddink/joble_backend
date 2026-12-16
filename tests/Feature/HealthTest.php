@@ -11,8 +11,16 @@ class HealthTest extends TestCase
         $this->get('/up')->assertStatus(200);
     }
 
-    public function test_root_redirects_to_swagger_ui(): void
+    /**
+     * Корень — страница состояния (routes/web.php): ссылки на Swagger, API и админку и проверка подключений.
+     * Открывается, даже когда база или кэш недоступны, — по ней и видно, что именно лежит.
+     */
+    public function test_root_shows_status_page_with_links(): void
     {
-        $this->get('/')->assertRedirect('/api/documentation');
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('/api/documentation', false)
+            ->assertSee('/admin', false)
+            ->assertSee('PostgreSQL');
     }
 }

@@ -101,6 +101,18 @@ services:
       # Банк подключает только администратор площадки; true — вернуть самостоятельную регистрацию банка
       JOBFLOW_BANK_SELF_REGISTRATION: ${JOBFLOW_BANK_SELF_REGISTRATION:-false}
       JOBFLOW_REPORTS_AUTO_MODERATION: ${JOBFLOW_REPORTS_AUTO_MODERATION:-3}
+      # Вход через соцсети (см. .env.example)
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      APPLE_KEY_ID: ${APPLE_KEY_ID:-}
+      APPLE_PRIVATE_KEY: ${APPLE_PRIVATE_KEY:-}
+      APPLE_PRIVATE_KEY_PATH: ${APPLE_PRIVATE_KEY_PATH:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
       SEED_DEMO: ${SEED_DEMO:-true}
       # Сколько вакансий сгенерировать для нагрузочной проверки при первом старте.
       # Пусто или 0 — не генерировать. Повторно не запускается: маркер в storage.

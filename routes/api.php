@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\Employer;
 use App\Http\Controllers\Api\V1\Me;
 use App\Http\Controllers\Api\V1\OfferController;
 use App\Http\Controllers\Api\V1\OfferReportController;
+use App\Http\Controllers\Api\V1\SocialAuthController;
 use App\Http\Controllers\Api\V1\InterviewController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\ResumeController;
@@ -38,6 +39,19 @@ Route::pattern('verification', '[0-9]+');
 Route::pattern('domain', '[0-9]+');
 
 // ---------- Публичная часть ----------
+// Вход по коду на почту: сначала узнать способ входа, затем код (сотрудники банков — только так)
+Route::prefix('auth')->middleware('throttle:auth-code')->group(function () {
+    // Вход соискателей через соцсети (App\Services\Auth\SocialLogin)
+    Route::get('social/providers', [SocialAuthController::class, 'providers'])->name('auth.social.providers');
+    Route::get('social/{provider}/redirect', [SocialAuthController::class, 'redirect'])->whereIn('provider', ['google', 'github', 'apple'])->name('auth.social.redirect');
+    Route::match(['get', 'post'], 'social/{provider}/callback', [SocialAuthController::class, 'callback'])->whereIn('provider', ['google', 'github', 'apple'])->name('auth.social.callback');
+    Route::post('social/exchange', [SocialAuthController::class, 'exchange'])->name('auth.social.exchange');
+    Route::post('social/telegram', [SocialAuthController::class, 'telegram'])->name('auth.social.telegram');
+    Route::post('identify', [AuthController::class, 'identify'])->name('auth.identify');
+    Route::post('code/send', [AuthController::class, 'sendCode'])->name('auth.code.send');
+    Route::post('code/verify', [AuthController::class, 'verifyCode'])->name('auth.code.verify');
+});
+
 Route::prefix('auth')->middleware('throttle:auth')->group(function () {
     Route::post('register', [AuthController::class, 'register'])->name('auth.register');
     Route::post('login', [AuthController::class, 'login'])->name('auth.login');

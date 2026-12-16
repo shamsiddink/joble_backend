@@ -43,6 +43,12 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        // Вход по коду и через соцсети: весь офис банка часто выходит в интернет с одного IP,
+        // поэтому лимит на IP шире, а на одну почту — свой (код ещё ограничен попытками и частотой отправки)
+        RateLimiter::for('auth-code', fn (Request $request) => [
+            Limit::perMinute(30)->by('ip:'.$request->ip()),
+            Limit::perMinute(10)->by('email:'.mb_strtolower((string) $request->input('email'))),
+        ]);
         RateLimiter::for('apply', fn (Request $request) => Limit::perHour(30)->by($request->user()?->id ?: $request->ip()));
     }
 }

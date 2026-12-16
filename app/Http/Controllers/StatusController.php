@@ -15,7 +15,7 @@ class StatusController extends Controller
     {
         return view('status', [
             'checks' => [
-                'PostgreSQL' => $this->check(fn () => DB::select('select 1') && 'подключено'),
+                'PostgreSQL' => $this->check(fn () => DB::select('select 1') ? 'подключено' : 'нет ответа'),
                 'Redis / кэш' => $this->check(function () {
                     Cache::put('status:ping', 1, 5);
 

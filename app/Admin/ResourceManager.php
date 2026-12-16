@@ -84,6 +84,8 @@ class ResourceManager
         $messages = [];
         $table = $record->getTable();
         $mustFill = $this->mustFill($table);
+        $lengths = $this->columnLengths($table);
+        $tooLong = [];
 
         foreach ($definition->fields as $field) {
             $name = $field['name'];
@@ -101,6 +103,13 @@ class ResourceManager
             };
             if ($fieldRules === null) {
                 continue;
+            }
+
+            // Текст не длиннее колонки в базе: иначе вместо ошибки у поля — ошибка сервера
+            if (in_array($field['type'], ['text', 'textarea'], true) && isset($lengths[$name])) {
+                $limit = min($lengths[$name], $field['type'] === 'textarea' ? 20000 : 255);
+                $fieldRules = [...array_filter($fieldRules, fn ($rule) => ! (is_string($rule) && str_starts_with($rule, 'max:'))), "max:{$limit}"];
+                $tooLong[$name] = $limit;
             }
 
             // slug, код тарифа и почта — уникальны в своей таблице
@@ -123,6 +132,16 @@ class ResourceManager
             '*.unique' => BankVerification::text('Bunday qiymat allaqachon bor.', 'Такое значение уже есть.', 'This value is already taken.'),
             '*.string' => BankVerification::text('Matn kiriting.', 'Нужен текст.', 'Enter text.'),
         ];
+        // Точные тексты про длину — впереди: валидатор берёт первое подходящее сообщение, а «*.max» общее
+        $lengthMessages = [];
+        foreach ($tooLong as $name => $limit) {
+            $lengthMessages["{$name}.max"] = BankVerification::text(
+                "{$limit} belgidan oshmasin.",
+                "Не длиннее {$limit} символов.",
+                "No more than {$limit} characters.",
+            );
+        }
+        $messages = [...$lengthMessages, ...$messages];
 
         // Не дать администратору случайно отнять права или заблокировать самого себя.
         // Флажки формы приходят, только когда отмечены: нет is_admin — значит, права снимают
@@ -195,6 +214,16 @@ class ResourceManager
         return collect(Schema::getColumns($table))
             ->filter(fn (array $column) => ! $column['nullable'] && $column['default'] === null && ! ($column['auto_increment'] ?? false))
             ->pluck('name')
+            ->all();
+    }
+
+    /** Длина строковых колонок таблицы: ['code' => 20, …] — из varchar(N) / character varying(N) */
+    public function columnLengths(string $table): array
+    {
+        return collect(Schema::getColumns($table))
+            ->mapWithKeys(fn (array $column) => preg_match('/(?:varchar|character varying)\((\d+)\)/i', (string) $column['type'], $match)
+                ? [$column['name'] => (int) $match[1]]
+                : [])
             ->all();
     }
 
