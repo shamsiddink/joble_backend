@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\ModerationController;
 use App\Http\Controllers\Api\V1\ApplyController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Api\V1\DictionaryController;
 use App\Http\Controllers\Api\V1\Employer;
 use App\Http\Controllers\Api\V1\Me;
 use App\Http\Controllers\Api\V1\OfferController;
+use App\Http\Controllers\Api\V1\OfferReportController;
 use App\Http\Controllers\Api\V1\InterviewController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\ResumeController;
@@ -31,6 +33,9 @@ Route::pattern('resume', '[0-9a-fA-F-]{36}');
 Route::pattern('application', '[0-9]+');
 Route::pattern('savedSearch', '[0-9]+');
 Route::pattern('user', '[0-9]+');
+Route::pattern('report', '[0-9]+');
+Route::pattern('verification', '[0-9]+');
+Route::pattern('domain', '[0-9]+');
 
 // ---------- Публичная часть ----------
 Route::prefix('auth')->middleware('throttle:auth')->group(function () {
@@ -100,9 +105,18 @@ Route::post('invitations/{token}/accept', [InvitationController::class, 'accept'
 Route::post('bank-requests', [BankRequestController::class, 'store'])
     ->middleware('throttle:5,60,bank-request')->name('bank-requests.store');
 
+// Документ из заявки на проверку банка: админ открывает его в новой вкладке по подписанной ссылке
+// из списка /admin/company-verifications (document_url, живёт 30 минут)
+Route::get('admin/company-verifications/{verification}/document', [Admin\VerificationController::class, 'document'])
+    ->middleware('signed')->name('admin.verifications.document');
+
 // ---------- Требуется токен ----------
 Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+
+    // Жалоба кандидата на вакансию → /admin/reports
+    Route::post('offers/{offer}/report', [OfferReportController::class, 'store'])
+        ->middleware('throttle:10,60,offer-report')->name('offers.report');
     Route::get('auth/me', [AuthController::class, 'me'])->name('auth.me');
     Route::delete('me', [Me\AccountController::class, 'destroy'])
         ->middleware('throttle:5,10,delete-account')->name('me.destroy');
@@ -242,6 +256,26 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('companies/{company}/verify', [ModerationController::class, 'verifyCompany'])->name('companies.verify');
         Route::post('companies/{company}/block', [ModerationController::class, 'blockCompany'])->name('companies.block');
         Route::get('audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
+
+        // Админ-панель сайта (/admin на фронтенде)
+        Route::get('stats', [Admin\AdminPanelController::class, 'stats'])->name('stats');
+        Route::get('offers/{offer}', [Admin\AdminPanelController::class, 'offer'])->name('offers.show');
+        Route::get('companies', [Admin\AdminPanelController::class, 'companies'])->name('companies.index');
+        Route::get('companies/{company}', [Admin\AdminPanelController::class, 'company'])->name('companies.show');
+        Route::post('companies/{company}/unblock', [Admin\AdminPanelController::class, 'unblockCompany'])->name('companies.unblock');
+        Route::get('users', [Admin\AdminPanelController::class, 'users'])->name('users.index');
+        Route::post('users/{user}/block', [Admin\AdminPanelController::class, 'blockUser'])->name('users.block');
+        Route::post('users/{user}/unblock', [Admin\AdminPanelController::class, 'unblockUser'])->name('users.unblock');
+
+        Route::get('reports', [Admin\ReportController::class, 'index'])->name('reports.index');
+        Route::post('reports/{report}/resolve', [Admin\ReportController::class, 'resolve'])->name('reports.resolve');
+
+        Route::get('company-verifications', [Admin\VerificationController::class, 'index'])->name('verifications.index');
+        Route::post('company-verifications/{verification}/approve', [Admin\VerificationController::class, 'approve'])->name('verifications.approve');
+        Route::post('company-verifications/{verification}/reject', [Admin\VerificationController::class, 'reject'])->name('verifications.reject');
+        Route::get('verified-domains', [Admin\VerificationController::class, 'domains'])->name('domains.index');
+        Route::post('verified-domains', [Admin\VerificationController::class, 'addDomain'])->name('domains.store');
+        Route::delete('verified-domains/{domain}', [Admin\VerificationController::class, 'removeDomain'])->name('domains.destroy');
     });
 });
 

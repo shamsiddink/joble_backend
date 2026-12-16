@@ -64,7 +64,7 @@ class AdminPaths
 
     #[OA\Get(path: '/admin/audit-log', operationId: 'adminAuditLog', summary: 'Журнал действий', security: [['bearerAuth' => []]], tags: ['Admin'],
         parameters: [
-            new OA\Parameter(name: 'entity_type', in: 'query', schema: new OA\Schema(type: 'string', enum: ['offer', 'company'])),
+            new OA\Parameter(name: 'entity_type', in: 'query', schema: new OA\Schema(type: 'string', enum: ['offer', 'company', 'user', 'offer_report', 'company_verification', 'company_invitation', 'company_member', 'verified_email_domain'])),
             new OA\Parameter(name: 'entity_id', in: 'query', schema: new OA\Schema(type: 'integer')),
             new OA\Parameter(name: 'actor_id', in: 'query', schema: new OA\Schema(type: 'integer')),
             new OA\Parameter(ref: '#/components/parameters/Page'),

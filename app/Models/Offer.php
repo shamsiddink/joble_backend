@@ -91,6 +91,12 @@ class Offer extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** Жалобы кандидатов на вакансию */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(OfferReport::class);
+    }
+
     public function salaries(): HasMany
     {
         return $this->hasMany(OfferSalary::class)->orderBy('employment_type_id');

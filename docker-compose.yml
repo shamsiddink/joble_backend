@@ -100,6 +100,7 @@ services:
       JOBFLOW_SITE_URL: ${JOBFLOW_SITE_URL:-http://localhost:3000}
       # Банк подключает только администратор площадки; true — вернуть самостоятельную регистрацию банка
       JOBFLOW_BANK_SELF_REGISTRATION: ${JOBFLOW_BANK_SELF_REGISTRATION:-false}
+      JOBFLOW_REPORTS_AUTO_MODERATION: ${JOBFLOW_REPORTS_AUTO_MODERATION:-3}
       SEED_DEMO: ${SEED_DEMO:-true}
       # Сколько вакансий сгенерировать для нагрузочной проверки при первом старте.
       # Пусто или 0 — не генерировать. Повторно не запускается: маркер в storage.
