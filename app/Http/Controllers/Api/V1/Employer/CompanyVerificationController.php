@@ -57,6 +57,17 @@ class CompanyVerificationController extends Controller
             )]]);
         }
 
+        // У банка задан официальный домен — почта на другом (в том числе похожем, kapita1bank.uz) не принимается:
+        // решение не должно зависеть от внимательности модератора
+        $official = VerifiedEmailDomain::where('bank_slug', Bank::slugById($company->bank_id))->pluck('domain')->all();
+        if ($official && ! in_array($domain, $official, true)) {
+            throw ValidationException::withMessages(['email' => [BankVerification::text(
+                'Bu bank uchun faqat rasmiy domendagi pochta qabul qilinadi: @'.implode(', @', $official).'.',
+                'Для этого банка подходит только почта на официальном домене: @'.implode(', @', $official).'.',
+                'Only e-mail on the official domain is accepted for this bank: @'.implode(', @', $official).'.',
+            )]]);
+        }
+
         $code = (string) random_int(100000, 999999);
 
         $verification = DB::transaction(function () use ($request, $company, $email, $domain, $code) {

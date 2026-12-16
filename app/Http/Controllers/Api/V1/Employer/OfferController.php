@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Employer;
 use App\Enums\OfferStatus;
 use App\Http\Controllers\Api\V1\OfferController as PublicOfferController;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureVerifiedEmployer;
 use App\Http\Requests\OfferRequest;
 use App\Http\Requests\OfferTransitionRequest;
 use App\Http\Resources\OfferCardResource;
@@ -74,6 +75,14 @@ class OfferController extends Controller
     public function update(OfferRequest $request, Offer $offer, OfferWriter $writer): OfferResource
     {
         Gate::authorize('manage', $offer);
+        // Вакансию, которая уже в ленте, правит только подтверждённый банк:
+        // иначе через неё можно увести кандидатов на чужую ссылку для отклика
+        abort_if(
+            in_array($offer->status, [OfferStatus::Published, OfferStatus::Paused], true)
+                && $offer->company?->verified_at === null && ! $request->user()->is_admin,
+            403,
+            EnsureVerifiedEmployer::message(),
+        );
         abort_if(in_array($offer->status, [OfferStatus::Closed, OfferStatus::Expired], true), 409,
             'Closed or expired offers cannot be edited. Create a new offer instead.');
 

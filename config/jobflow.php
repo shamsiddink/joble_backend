@@ -62,6 +62,15 @@ return [
     'locales' => ['uz', 'ru', 'en'],
 
     // Подтверждение банка (кабинет → «Подтверждение банка», очередь в /admin → «Проверка банков»)
+    // Подключение банков и команды рекрутеров
+    'team' => [
+        // false (по умолчанию) — банк подключает только администратор площадки приглашением владельца;
+        // самому создать или «забрать» банк через POST /employer/companies нельзя
+        'self_registration' => filter_var(env('JOBFLOW_BANK_SELF_REGISTRATION', false), FILTER_VALIDATE_BOOL),
+        // Срок жизни ссылки-приглашения
+        'invitation_ttl_days' => (int) env('JOBFLOW_INVITATION_TTL_DAYS', 7),
+    ],
+
     'verification' => [
         // Код из письма на рабочую почту: срок жизни и число попыток ввода
         'code_ttl_minutes' => (int) env('JOBFLOW_VERIFY_CODE_TTL', 15),

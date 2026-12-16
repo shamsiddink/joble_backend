@@ -19,10 +19,16 @@
             <a href="{{ route('admin.resource.index', $key) }}" @class(['active' => request()->route('resource') === $key])>{{ $item->title }}</a>
         @endforeach
 
-        <div class="side-group">Проверка банков</div>
+        <div class="side-group">Подключение банков</div>
+        @php($newBankRequests = \App\Models\BankRequest::where('status', 'new')->count())
+        <a href="{{ route('admin.resource.index', 'bank-requests') }}" @class(['active' => request()->route('resource') === 'bank-requests'])>
+            Заявки на подключение @if ($newBankRequests) <span class="pill pill-accent">{{ $newBankRequests }}</span> @endif
+        </a>
+        <a href="{{ route('admin.resource.index', 'company-invitations') }}" @class(['active' => request()->route('resource') === 'company-invitations'])>Приглашения</a>
+        <a href="{{ route('admin.resource.index', 'company-members') }}" @class(['active' => request()->route('resource') === 'company-members'])>Команды банков</a>
         @php($pendingVerifications = \App\Models\CompanyVerification::where('status', \App\Models\CompanyVerification::PENDING_REVIEW)->count())
         <a href="{{ route('admin.resource.index', ['company-verifications', 'status' => 'pending_review']) }}" @class(['active' => request()->route('resource') === 'company-verifications'])>
-            Заявки @if ($pendingVerifications) <span class="pill pill-accent">{{ $pendingVerifications }}</span> @endif
+            Заявки на проверку @if ($pendingVerifications) <span class="pill pill-accent">{{ $pendingVerifications }}</span> @endif
         </a>
         <a href="{{ route('admin.resource.index', 'verified-domains') }}" @class(['active' => request()->route('resource') === 'verified-domains'])>Домены банков</a>
 

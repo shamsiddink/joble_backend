@@ -95,6 +95,23 @@ class User extends Authenticatable
         return $this->roleIn($company) !== null;
     }
 
+    /**
+     * Участник ПОДТВЕРЖДЁННОГО банка. Только это даёт доступ к данным кандидатов
+     * (отклики, CV, переписка): само членство в неподтверждённой компании — ещё нет.
+     */
+    public function worksAt(Company|int $company): bool
+    {
+        $companyId = $company instanceof Company ? $company->id : $company;
+
+        return $this->companies()->where('companies.id', $companyId)->whereNotNull('companies.verified_at')->exists();
+    }
+
+    /** Состоит хотя бы в одном подтверждённом банке — доступ к базе резюме и сообщениям работодателя */
+    public function isVerifiedEmployer(): bool
+    {
+        return $this->companies()->whereNotNull('companies.verified_at')->exists();
+    }
+
     public function canManage(Company|int $company): bool
     {
         return in_array($this->roleIn($company), [CompanyRole::Owner, CompanyRole::Admin], true);

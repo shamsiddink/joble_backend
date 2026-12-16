@@ -4,9 +4,12 @@ namespace App\Admin;
 
 use App\Models\Application;
 use App\Models\Bank;
+use App\Models\BankRequest;
 use App\Models\Category;
 use App\Models\City;
 use App\Models\Company;
+use App\Models\CompanyInvitation;
+use App\Models\CompanyMember;
 use App\Models\CompanyVerification;
 use App\Models\Offer;
 use App\Models\PricingPlan;
@@ -59,7 +62,7 @@ class AdminRegistry
                 key: 'companies',
                 title: 'Компании',
                 model: Company::class,
-                columns: ['logo_preview' => '', 'name' => 'Компания', 'slug' => 'Slug', 'bank' => 'Банк', 'status' => 'Статус', 'verified_at' => 'Проверена', 'offers_count' => 'Вакансий'],
+                columns: ['logo_preview' => '', 'name' => 'Компания', 'slug' => 'Slug', 'bank' => 'Банк', 'status' => 'Статус', 'verified_at' => 'Проверена', 'team_size' => 'Команда', 'offers_count' => 'Вакансий'],
                 fields: [
                     ['name' => 'name', 'label' => 'Название', 'type' => 'text', 'required' => true],
                     ['name' => 'slug', 'label' => 'Slug', 'type' => 'text', 'required' => true],
@@ -71,12 +74,59 @@ class AdminRegistry
                     ['name' => 'size_range', 'label' => 'Размер', 'type' => 'select', 'options' => ['' => '—', '1-10' => '1-10', '11-50' => '11-50', '51-200' => '51-200', '201-1000' => '201-1000', '1000+' => '1000+']],
                     ['name' => 'description', 'label' => 'Описание', 'type' => 'textarea'],
                     ['name' => 'status', 'label' => 'Статус', 'type' => 'select', 'options' => ['pending' => 'На проверке', 'active' => 'Активна', 'blocked' => 'Заблокирована']],
+                    ['name' => 'seats_limit', 'label' => 'Мест в команде (участники + ожидающие приглашения)', 'type' => 'number', 'required' => true],
                 ],
                 searchable: ['name', 'slug', 'tin'],
                 actions: ['verify' => 'Подтвердить', 'block' => 'Заблокировать'],
                 canCreate: true,
                 canDelete: true,
                 with: ['bank'],
+            ),
+            // Банк подключает администратор: приглашает владельца, тот — сотрудников (App\Services\TeamInvitations)
+            new AdminResource(
+                key: 'company-invitations',
+                title: 'Приглашения в команды',
+                model: CompanyInvitation::class,
+                columns: ['company' => 'Банк', 'email' => 'Почта', 'role_label' => 'Роль', 'status' => 'Статус', 'inviter_name' => 'Кто пригласил', 'created_at' => 'Отправлено', 'expires_at' => 'Действует до'],
+                fields: [
+                    ['name' => 'company_id', 'label' => 'Банк (компания)', 'type' => 'relation', 'relation' => Company::class, 'labelField' => 'name', 'required' => true],
+                    ['name' => 'email', 'label' => 'Рабочая почта сотрудника банка — на неё уйдёт ссылка', 'type' => 'text', 'required' => true],
+                    ['name' => 'role', 'label' => 'Роль', 'type' => 'select', 'required' => true, 'options' => ['owner' => 'Владелец — управляет банком и приглашает сотрудников', 'admin' => 'Администратор банка', 'recruiter' => 'Рекрутер']],
+                ],
+                searchable: ['email'],
+                actions: ['revoke' => 'Отозвать'],
+                canCreate: true,
+                canEdit: false,
+                with: ['company', 'inviter'],
+            ),
+            // Кто сейчас в команде каждого банка: сменить роль («Править») или убрать человека («Удалить» в форме)
+            new AdminResource(
+                key: 'company-members',
+                title: 'Команды банков',
+                model: CompanyMember::class,
+                columns: ['company' => 'Банк', 'member_name' => 'Сотрудник', 'email' => 'Почта', 'role_label' => 'Роль', 'created_at' => 'В команде с', 'last_login' => 'Последний вход'],
+                fields: [
+                    ['name' => 'role', 'label' => 'Роль в команде банка', 'type' => 'select', 'required' => true, 'options' => CompanyMember::ROLE_LABELS],
+                ],
+                // Поиск идёт по имени и почте сотрудника и по названию банка (ResourceController::index)
+                searchable: ['сотрудник', 'почта', 'банк'],
+                canDelete: true,
+                with: ['company', 'user'],
+                filters: ['company_id' => 'company_id'],
+            ),
+            new AdminResource(
+                key: 'bank-requests',
+                title: 'Заявки на подключение',
+                model: BankRequest::class,
+                columns: ['organization' => 'Организация', 'contact' => 'Контакт', 'email' => 'Почта', 'phone' => 'Телефон', 'status' => 'Статус', 'created_at' => 'Подана'],
+                fields: [
+                    ['name' => 'note', 'label' => 'Комментарий из заявки', 'type' => 'textarea'],
+                    ['name' => 'status', 'label' => 'Статус', 'type' => 'select', 'options' => BankRequest::STATUS_LABELS],
+                    ['name' => 'admin_note', 'label' => 'Заметка администратора (кому звонили, что решили)', 'type' => 'textarea'],
+                ],
+                searchable: ['organization', 'contact_name', 'email', 'phone'],
+                canDelete: true,
+                filters: ['status' => 'status'],
             ),
             new AdminResource(
                 key: 'company-verifications',

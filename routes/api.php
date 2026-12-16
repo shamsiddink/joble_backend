@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\ModerationController;
 use App\Http\Controllers\Api\V1\ApplyController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BankRequestController;
 use App\Http\Controllers\Api\V1\BankController;
 use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\CompanyController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Api\V1\Employer;
 use App\Http\Controllers\Api\V1\Me;
 use App\Http\Controllers\Api\V1\OfferController;
 use App\Http\Controllers\Api\V1\InterviewController;
+use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\ResumeController;
 use App\Http\Controllers\Api\V1\StatsController;
 use App\Http\Controllers\Api\V1\ScreeningController;
@@ -73,7 +75,8 @@ Route::middleware('public-cache:300')->group(function () {
 */
 Route::middleware(['token-query', 'auth:sanctum', 'active'])->group(function () {
     Route::get('me/conversations/{conversation}/stream', [ChatController::class, 'stream'])->name('me.conversations.stream');
-    Route::get('employer/conversations/{conversation}/stream', [ChatController::class, 'stream'])->name('employer.conversations.stream');
+    Route::get('employer/conversations/{conversation}/stream', [ChatController::class, 'stream'])
+        ->middleware('bank')->name('employer.conversations.stream');
 });
 
 // Истории собеседований и индекс прозрачности банков
@@ -86,6 +89,16 @@ Route::get('stats/banks', [StatsController::class, 'banks'])->name('stats.banks'
     Route::get('companies/{company:slug}', [CompanyController::class, 'show'])->name('companies.show');
     Route::get('companies/{company:slug}/logo', [CompanyController::class, 'logo'])->name('files.logo');
 });
+
+// Приглашение в команду банка (ссылка из письма): открыть может и гость
+Route::get('invitations/{token}', [InvitationController::class, 'show'])
+    ->middleware('throttle:60,10,invitation-show')->name('invitations.show');
+Route::post('invitations/{token}/accept', [InvitationController::class, 'accept'])
+    ->middleware('throttle:20,10,invitation-accept')->name('invitations.accept');
+
+// Заявка банка на подключение — вместо самостоятельной регистрации банка
+Route::post('bank-requests', [BankRequestController::class, 'store'])
+    ->middleware('throttle:5,60,bank-request')->name('bank-requests.store');
 
 // ---------- Требуется токен ----------
 Route::middleware(['auth:sanctum', 'active'])->group(function () {
@@ -154,15 +167,23 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('tenant/members', [TenantController::class, 'addMember'])->name('tenant.members.store');
         Route::delete('tenant/members/{user}', [TenantController::class, 'removeMember'])->name('tenant.members.destroy');
 
-        // База резюме
-        // Сообщения в кабинете работодателя — те же ветки, что у кандидата
-        Route::get('conversations', [ChatController::class, 'index'])->name('conversations.index');
-        Route::get('conversations/unread', [ChatController::class, 'unread'])->name('conversations.unread');
-        Route::get('conversations/{conversation}/messages', [ChatController::class, 'messages'])->name('conversations.messages');
-        Route::post('conversations/{conversation}/messages', [ChatController::class, 'store'])->name('conversations.messages.store');
+        // Данные кандидатов — только сотрудникам подтверждённого банка (middleware bank)
+        Route::middleware('bank')->group(function () {
+            // Сообщения в кабинете работодателя — те же ветки, что у кандидата
+            Route::get('conversations', [ChatController::class, 'index'])->name('conversations.index');
+            Route::get('conversations/unread', [ChatController::class, 'unread'])->name('conversations.unread');
+            Route::get('conversations/{conversation}/messages', [ChatController::class, 'messages'])->name('conversations.messages');
+            Route::post('conversations/{conversation}/messages', [ChatController::class, 'store'])->name('conversations.messages.store');
 
-        Route::get('resumes', [Employer\ResumeSearchController::class, 'index'])->name('resumes.index');
-        Route::get('resumes/{resume}', [Employer\ResumeSearchController::class, 'show'])->name('resumes.show');
+            // База резюме
+            Route::get('resumes', [Employer\ResumeSearchController::class, 'index'])->name('resumes.index');
+            Route::get('resumes/{resume}', [Employer\ResumeSearchController::class, 'show'])->name('resumes.show');
+
+            Route::get('offers/{offer}/applications', [Employer\ApplicationController::class, 'index'])->name('offers.applications');
+            Route::get('applications/{application}', [Employer\ApplicationController::class, 'show'])->name('applications.show');
+            Route::patch('applications/{application}', [Employer\ApplicationController::class, 'update'])->name('applications.update');
+            Route::get('applications/{application}/cv', [Employer\ApplicationController::class, 'cv'])->name('applications.cv');
+        });
 
         Route::get('companies', [Employer\CompanyController::class, 'index'])->name('companies.index');
         Route::post('companies', [Employer\CompanyController::class, 'store'])->name('companies.store');
@@ -180,6 +201,13 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('companies/{company}/verification/manual', [Employer\CompanyVerificationController::class, 'requestManual'])
             ->middleware('throttle:5,60,verify-manual')->name('companies.verification.manual');
         Route::post('companies/{company}/members', [Employer\CompanyController::class, 'addMember'])->name('companies.members.store');
+
+        // Приглашения в команду банка: нового сотрудника добавляет только приглашение на рабочую почту
+        Route::get('companies/{company}/invitations', [Employer\CompanyInvitationController::class, 'index'])->name('companies.invitations');
+        Route::post('companies/{company}/invitations', [Employer\CompanyInvitationController::class, 'store'])
+            ->middleware('throttle:20,60,team-invite')->name('companies.invitations.store');
+        Route::delete('companies/{company}/invitations/{invitation}', [Employer\CompanyInvitationController::class, 'destroy'])
+            ->whereNumber('invitation')->name('companies.invitations.destroy');
         Route::delete('companies/{company}/members/{user}', [Employer\CompanyController::class, 'removeMember'])->name('companies.members.destroy');
 
         // Подписка рабочего пространства
@@ -201,11 +229,6 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::delete('offers/{offer}', [Employer\OfferController::class, 'destroy'])->name('offers.destroy');
         Route::post('offers/{offer}/transition', [Employer\OfferController::class, 'transition'])->name('offers.transition');
         Route::get('offers/{offer}/stats', [Employer\OfferController::class, 'stats'])->name('offers.stats');
-        Route::get('offers/{offer}/applications', [Employer\ApplicationController::class, 'index'])->name('offers.applications');
-
-        Route::get('applications/{application}', [Employer\ApplicationController::class, 'show'])->name('applications.show');
-        Route::patch('applications/{application}', [Employer\ApplicationController::class, 'update'])->name('applications.update');
-        Route::get('applications/{application}/cv', [Employer\ApplicationController::class, 'cv'])->name('applications.cv');
 
         Route::get('orders', [Employer\OrderController::class, 'index'])->name('orders.index');
         Route::post('orders', [Employer\OrderController::class, 'store'])->name('orders.store');

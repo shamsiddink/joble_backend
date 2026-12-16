@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Employer;
 
 use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureVerifiedEmployer;
 use App\Http\Requests\ApplicationStatusRequest;
 use App\Http\Resources\ApplicationResource;
 use App\Models\Application;
@@ -22,6 +23,8 @@ class ApplicationController extends Controller
     public function index(Request $request, Offer $offer): AnonymousResourceCollection
     {
         Gate::authorize('manage', $offer);
+        // Вакансией может управлять и неподтверждённый банк (черновики), но отклики видит только подтверждённый
+        abort_unless($request->user()->is_admin || $offer->company?->verified_at !== null, 403, EnsureVerifiedEmployer::message());
         $request->validate(['status' => ['nullable', Rule::enum(ApplicationStatus::class)]]);
 
         $page = $offer->applications()

@@ -96,6 +96,10 @@ services:
       REDIS_DB: 0
       REDIS_CACHE_DB: 1
       JOBFLOW_POSTGIS: ${JOBFLOW_POSTGIS:-true}
+      # Адрес сайта: на него ведут ссылки из писем (смена пароля, приглашение в команду банка)
+      JOBFLOW_SITE_URL: ${JOBFLOW_SITE_URL:-http://localhost:3000}
+      # Банк подключает только администратор площадки; true — вернуть самостоятельную регистрацию банка
+      JOBFLOW_BANK_SELF_REGISTRATION: ${JOBFLOW_BANK_SELF_REGISTRATION:-false}
       SEED_DEMO: ${SEED_DEMO:-true}
       # Сколько вакансий сгенерировать для нагрузочной проверки при первом старте.
       # Пусто или 0 — не генерировать. Повторно не запускается: маркер в storage.

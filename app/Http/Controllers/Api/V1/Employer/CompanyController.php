@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\FileStorage;
 use App\Services\OfferIndexer;
+use App\Support\BankVerification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -41,6 +42,20 @@ class CompanyController extends Controller
     public function store(CompanyRequest $request): JsonResponse
     {
         $user = $request->user();
+
+        // Банк подключает администратор площадки: он приглашает владельца, владелец — рекрутеров.
+        // Иначе кто угодно мог бы назваться банком и получить отклики кандидатов.
+        if (! config('jobflow.team.self_registration') && ! $user->is_admin) {
+            return response()->json([
+                'message' => BankVerification::text(
+                    'Bankni platforma administratori ulaydi. Ulanish uchun ariza qoldiring — siz bilan bogʻlanamiz.',
+                    'Банк подключает администратор площадки. Оставьте заявку на подключение — мы свяжемся с вами.',
+                    'Banks are connected by the platform administrator. Leave a connection request and we will contact you.',
+                ),
+                'code' => 'invite_only',
+            ], 403);
+        }
+
         $bankId = Bank::idBySlug($request->validated('bank_key'));
 
         // Банк из справочника уже есть на площадке (его вакансии загружены заранее) — без дубля карточки
@@ -107,7 +122,18 @@ class CompanyController extends Controller
 
         // Сменили банк из справочника: права на новый банк подтверждаются заново
         if ($request->has('bank_key')) {
-            $company->bank_id = Bank::idBySlug($request->validated('bank_key'));
+            $bankId = Bank::idBySlug($request->validated('bank_key'));
+            // При подключении по приглашению привязку к банку меняет только администратор площадки
+            abort_if(
+                $bankId !== $company->bank_id && ! config('jobflow.team.self_registration') && ! $request->user()->is_admin,
+                403,
+                BankVerification::text(
+                    'Bankni faqat platforma administratori oʻzgartira oladi.',
+                    'Сменить банк может только администратор площадки.',
+                    'Only the platform administrator can change the bank.',
+                ),
+            );
+            $company->bank_id = $bankId;
             if ($company->isDirty('bank_id')) {
                 $company->verified_at = null;
                 $company->status = CompanyStatus::Pending;
@@ -160,6 +186,17 @@ class CompanyController extends Controller
 
         $user = User::where('email', $request->input('email'))->firstOrFail();
         abort_if($user->roleIn($company) === CompanyRole::Owner, 422, 'The owner role cannot be changed.');
+        // Здесь только смена роли участника. Нового человека добавляет приглашение
+        // (POST …/invitations): он сам подтверждает его по ссылке из письма на рабочую почту.
+        abort_if(
+            ! $user->isMemberOf($company) && ! config('jobflow.team.self_registration'),
+            422,
+            BankVerification::text(
+                'Yangi xodimni taklifnoma orqali qoʻshing.',
+                'Нового сотрудника добавьте приглашением на рабочую почту.',
+                'Add a new member with an invitation to their work email.',
+            ),
+        );
 
         $company->members()->syncWithoutDetaching([$user->id => ['role' => $request->input('role')]]);
         $this->audit->log($request->user(), $company, 'member_added', ['user_id' => $user->id, 'role' => $request->input('role')]);

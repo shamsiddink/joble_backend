@@ -5,6 +5,7 @@ use App\Http\Middleware\PublicCacheHeaders;
 use App\Http\Middleware\TokenFromQuery;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureVerifiedEmployer;
 use App\Http\Middleware\SetLocaleFromHeader;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -27,7 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias(['admin' => EnsureUserIsAdmin::class, 'active' => EnsureUserIsActive::class, 'tenant' => ResolveTenant::class,
             'public-cache' => PublicCacheHeaders::class,
-            'token-query' => TokenFromQuery::class]);
+            'token-query' => TokenFromQuery::class,
+            'bank' => EnsureVerifiedEmployer::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Всё под /api отдаём только в JSON (включая 404, 401, 403, 422)

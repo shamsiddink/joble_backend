@@ -15,6 +15,9 @@ class Company extends Model
 {
     use BelongsToTenant, SoftDeletes;
 
+    /** Новая компания (в том числе из формы /admin) получает лимит мест по умолчанию */
+    protected $attributes = ['seats_limit' => 5];
+
     protected $fillable = [
         'slug', 'name', 'legal_name', 'tin', 'website', 'description', 'size_range',
         // Профиль банка (онбординг рекрутера)
@@ -36,6 +39,12 @@ class Company extends Model
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'company_members')->withPivot('role', 'created_at');
+    }
+
+    /** Колонка «Команда» в /admin: участников / мест */
+    public function getTeamSizeAttribute(): string
+    {
+        return ($this->members_count ?? $this->members()->count()).' / '.$this->seats_limit;
     }
 
     public function offers(): HasMany

@@ -235,7 +235,8 @@ class ChatController extends Controller
         $user = $request->user();
 
         if ($this->isEmployerView($request)) {
-            return Conversation::whereIn('company_id', $user->companies()->pluck('companies.id'));
+            // Переписка с кандидатами — только подтверждённым банкам
+            return Conversation::whereIn('company_id', $user->companies()->whereNotNull('companies.verified_at')->pluck('companies.id'));
         }
 
         return Conversation::where('candidate_user_id', $user->id);
@@ -246,7 +247,7 @@ class ChatController extends Controller
         $user = $request->user();
         $allowed = $conversation->candidate_user_id === $user->id
             || $user->is_admin
-            || $user->isMemberOf($conversation->company_id);
+            || $user->worksAt($conversation->company_id);
 
         abort_unless($allowed, 404);
     }

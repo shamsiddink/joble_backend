@@ -4,14 +4,18 @@ namespace App\Http\Controllers\Admin;
 
 use App\Admin\AdminRegistry;
 use App\Admin\AdminResource;
+use App\Enums\CompanyRole;
 use App\Enums\OfferStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Company;
+use App\Models\CompanyMember;
 use App\Models\CompanyVerification;
 use App\Models\Offer;
 use App\Models\VerifiedEmailDomain;
 use App\Services\AuditLogger;
 use App\Services\FileStorage;
 use App\Services\OfferIndexer;
+use App\Services\TeamInvitations;
 use App\Support\BankVerification;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -40,7 +44,14 @@ class ResourceController extends Controller
         $definition = AdminRegistry::find($resource);
         $query = $definition->query();
 
-        if ($term = trim((string) $request->query('q'))) {
+        $term = trim((string) $request->query('q'));
+        if ($term !== '' && $resource === 'company-members') {
+            // Имя и почта лежат в users, название банка — в companies
+            $like = '%'.addcslashes($term, '%_\\').'%';
+            $query->where(fn ($builder) => $builder
+                ->whereHas('user', fn ($user) => $user->where('email', 'ILIKE', $like)->orWhere('full_name', 'ILIKE', $like))
+                ->orWhereHas('company', fn ($company) => $company->where('name', 'ILIKE', $like)));
+        } elseif ($term !== '') {
             $query->where(function ($builder) use ($definition, $term) {
                 foreach ($definition->searchable as $column) {
                     $builder->orWhere($column, 'ILIKE', '%'.addcslashes($term, '%_\\').'%');
@@ -57,6 +68,9 @@ class ResourceController extends Controller
         // Счётчики вакансий в списках банков и компаний
         if (in_array($resource, ['banks', 'companies'], true)) {
             $query->withCount(['offers as offers_count' => fn ($sub) => $sub->where('status', OfferStatus::Published)]);
+        }
+        if ($resource === 'companies') {
+            $query->withCount('members');
         }
 
         return view('admin.index', [
@@ -87,6 +101,10 @@ class ResourceController extends Controller
         $definition = AdminRegistry::find($resource);
         abort_unless($definition->canCreate, 403);
 
+        if ($resource === 'company-invitations') {
+            return $this->inviteToCompany($request);
+        }
+
         $record = new $definition->model;
         $this->fill($request, $definition, $record);
         $this->audit->log($request->user(), $record, 'admin.created');
@@ -115,6 +133,16 @@ class ResourceController extends Controller
 
         $record = $definition->model::findOrFail($id);
         $this->audit->log($request->user(), $record, 'admin.deleted');
+
+        // Убрали человека из команды банка: запись и в журнале самой компании
+        if ($record instanceof CompanyMember) {
+            $this->audit->log($request->user(), $record->company, 'member_removed', ['user_id' => $record->user_id, 'by' => 'platform_admin']);
+            $record->delete();
+
+            return redirect()->route('admin.resource.index', [$resource, 'company_id' => $record->company_id])
+                ->with('status', 'Сотрудник убран из команды. Доступ к откликам и резюме этого банка у него закрыт сразу.');
+        }
+
         $record->delete();
 
         return redirect()->route('admin.resource.index', $resource)->with('status', 'Удалено');
@@ -145,6 +173,7 @@ class ResourceController extends Controller
                     ? BankVerification::markVerified($record, $request->user())
                     : $record->forceFill(['status' => 'blocked'])->save(),
                 'company-verifications' => $this->verificationAction($request, $record, $action),
+                'company-invitations' => app(TeamInvitations::class)->revoke($record, $request->user()),
                 default => abort(404),
             };
         } catch (ValidationException $exception) {
@@ -154,6 +183,41 @@ class ResourceController extends Controller
         $this->audit->log($request->user(), $record, "admin.{$action}");
 
         return back()->with('status', $definition->actions[$action].' — готово');
+    }
+
+    /**
+     * Приглашение от администратора площадки: так банк подключается к площадке.
+     * Письмо уходит на указанную почту; ссылку показываем и здесь — её можно передать лично.
+     */
+    private function inviteToCompany(Request $request): RedirectResponse
+    {
+        app()->setLocale('ru');
+        $data = $request->validate([
+            'company_id' => ['required', Rule::exists('companies', 'id')],
+            'email' => ['required', 'email:rfc', 'max:190'],
+            'role' => ['required', Rule::enum(CompanyRole::class)],
+        ], [
+            'company_id.*' => 'Выберите банк.',
+            'email.*' => 'Укажите правильный адрес почты.',
+            'role.*' => 'Выберите роль.',
+        ]);
+
+        try {
+            [$invitation, $url] = app(TeamInvitations::class)->invite(
+                Company::findOrFail($data['company_id']),
+                $data['email'],
+                CompanyRole::from($data['role']),
+                $request->user(),
+            );
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors())->withInput();
+        }
+
+        $this->audit->log($request->user(), $invitation, 'admin.created');
+
+        return redirect()
+            ->route('admin.resource.index', 'company-invitations')
+            ->with('status', "Приглашение отправлено на {$invitation->email}. Ссылка (показывается один раз): {$url}");
     }
 
     /** Заявка на подтверждение банка: подтвердить (банк становится проверенным) или отклонить с причиной */
@@ -216,6 +280,16 @@ class ResourceController extends Controller
                 'bank_slug' => ['required', Rule::exists('banks', 'slug')],
                 'domain' => ['required', 'max:120', 'regex:/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/', Rule::unique('verified_email_domains', 'domain')->ignore($record->id)],
             ], ['domain.regex' => 'Укажите только домен, например kapitalbank.uz', 'domain.unique' => 'Этот домен уже добавлен']);
+        }
+
+        // Роль участника команды банка
+        if ($record instanceof CompanyMember) {
+            $request->validate(['role' => ['required', Rule::enum(CompanyRole::class)]], ['role.*' => 'Выберите роль.']);
+        }
+
+        // Лимит мест в команде банка
+        if ($record instanceof Company) {
+            $request->validate(['seats_limit' => ['required', 'integer', 'min:1', 'max:500']], ['seats_limit.*' => 'Мест в команде — число от 1 до 500.']);
         }
 
         // Контакт рекрутера в вакансии: тот же формат, что в API кабинета

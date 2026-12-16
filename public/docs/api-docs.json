@@ -543,6 +543,58 @@
                 ]
             }
         },
+        "/me": {
+            "delete": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Удалить свой аккаунт навсегда",
+                "description": "Удаляются профиль, резюме, CV, отклики с перепиской, избранное, уведомления и токены. Пароль обязателен, если он есть у аккаунта (user.has_password). Владелец банка с командой: права переходят администратору банка; если администратора нет — 422. Лимит — 5 попыток за 10 минут.",
+                "operationId": "meDelete",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/NoContent"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "422": {
+                        "description": "Неверный пароль; в команде банка нет администратора; аккаунт администратора площадки",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/banks": {
             "get": {
                 "tags": [
@@ -2043,6 +2095,317 @@
                 ]
             }
         },
+        "/me/conversations": {
+            "get": {
+                "tags": [
+                    "Chat"
+                ],
+                "summary": "Переписки кандидата",
+                "description": "Ветка заводится вместе с откликом. У работодателя тот же список по адресу /employer/conversations.",
+                "operationId": "meConversations",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Paginated"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Conversation"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/me/conversations/unread": {
+            "get": {
+                "tags": [
+                    "Chat"
+                ],
+                "summary": "Счётчик непрочитанного",
+                "operationId": "meConversationsUnread",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "conversations": {
+                                                    "type": "integer",
+                                                    "example": 2
+                                                },
+                                                "messages": {
+                                                    "type": "integer",
+                                                    "example": 5
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/me/conversations/{conversation}/messages": {
+            "get": {
+                "tags": [
+                    "Chat"
+                ],
+                "summary": "Сообщения ветки",
+                "description": "Открытие ветки обнуляет её счётчик непрочитанного. Системные сообщения (author=system) — история статусов отклика.",
+                "operationId": "meConversationMessages",
+                "parameters": [
+                    {
+                        "name": "conversation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ChatMessage"
+                                            }
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "conversation": {
+                                                    "$ref": "#/components/schemas/Conversation"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Chat"
+                ],
+                "summary": "Отправить сообщение",
+                "operationId": "meConversationSend",
+                "parameters": [
+                    {
+                        "name": "conversation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "body"
+                                ],
+                                "properties": {
+                                    "body": {
+                                        "type": "string",
+                                        "maxLength": 4000
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Отправлено",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ChatMessage"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/push-key": {
+            "get": {
+                "tags": [
+                    "Chat"
+                ],
+                "summary": "Публичный ключ VAPID для подписки браузера",
+                "operationId": "pushKey",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "public_key": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/me/push-subscriptions": {
+            "post": {
+                "tags": [
+                    "Chat"
+                ],
+                "summary": "Подписать браузер на уведомления",
+                "description": "Тело — результат PushManager.subscribe(). Пуш приходит без содержимого, свежие уведомления сервис-воркер забирает из /me/notifications.",
+                "operationId": "pushSubscribe",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "endpoint"
+                                ],
+                                "properties": {
+                                    "endpoint": {
+                                        "type": "string",
+                                        "format": "uri"
+                                    },
+                                    "keys": {
+                                        "properties": {
+                                            "p256dh": {
+                                                "type": "string"
+                                            },
+                                            "auth": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Подписка сохранена"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Chat"
+                ],
+                "summary": "Отписать браузер",
+                "operationId": "pushUnsubscribe",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "endpoint"
+                                ],
+                                "properties": {
+                                    "endpoint": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/NoContent"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/categories": {
             "get": {
                 "tags": [
@@ -2431,8 +2794,8 @@
                 "tags": [
                     "Employer: companies"
                 ],
-                "summary": "Создать компанию (вы становитесь owner)",
-                "description": "Новая компания получает статус pending; бейдж «проверена» ставит админ.",
+                "summary": "Создать компанию — только администратор площадки",
+                "description": "Банк подключает администратор площадки приглашением владельца (см. Bank connection). Обычный пользователь получает 403 с code=invite_only — фронтенд показывает форму заявки POST /bank-requests. Самостоятельная регистрация включается только настройкой JOBFLOW_BANK_SELF_REGISTRATION=true.",
                 "operationId": "employerCompanyCreate",
                 "requestBody": {
                     "required": true,
@@ -2462,6 +2825,20 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Банк подключает администратор площадки",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorWithCode"
+                                },
+                                "example": {
+                                    "message": "Банк подключает администратор площадки. Оставьте заявку на подключение — мы свяжемся с вами.",
+                                    "code": "invite_only"
+                                }
+                            }
+                        }
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationError"
@@ -2673,8 +3050,8 @@
                 "tags": [
                     "Employer: companies"
                 ],
-                "summary": "Добавить участника или сменить роль",
-                "description": "Пользователь должен быть зарегистрирован. Роль owner назначить нельзя.",
+                "summary": "Сменить роль участника",
+                "description": "Только смена роли того, кто уже в команде. Нового сотрудника добавляет приглашение: POST /employer/companies/{company}/invitations. Роль owner назначить нельзя.",
                 "operationId": "employerMemberAdd",
                 "parameters": [
                     {
@@ -3146,6 +3523,7 @@
                     "Employer: applications"
                 ],
                 "summary": "Отклики на вакансию",
+                "description": "Отклики, CV и переписку видят только сотрудники подтверждённого банка; иначе 403 с code=no_bank или bank_not_verified.",
                 "operationId": "employerApplications",
                 "parameters": [
                     {
@@ -4392,7 +4770,7 @@
                     "Employer: resumes"
                 ],
                 "summary": "База резюме",
-                "description": "Опубликованные резюме с видимостью public или employers.",
+                "description": "Опубликованные резюме с видимостью public или employers. Только сотрудникам подтверждённого банка — как и резюме с контактами, отклики и переписка работодателя.",
                 "operationId": "employerResumes",
                 "parameters": [
                     {
@@ -4471,6 +4849,9 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BankRequired"
                     }
                 },
                 "security": [
@@ -4516,6 +4897,662 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/bank-requests": {
+            "post": {
+                "tags": [
+                    "Bank connection"
+                ],
+                "summary": "Заявка банка на подключение",
+                "description": "Форма на сайте вместо самостоятельной регистрации банка. Кабинета не даёт: администратор площадки связывается с банком и приглашает владельца. Лимит — 5 заявок в час с одного адреса.",
+                "operationId": "bankRequestCreate",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "organization",
+                                    "contact_name",
+                                    "email",
+                                    "phone"
+                                ],
+                                "properties": {
+                                    "bank_key": {
+                                        "description": "slug банка из справочника, если банк в нём есть",
+                                        "type": "string",
+                                        "example": "kapital",
+                                        "nullable": true
+                                    },
+                                    "organization": {
+                                        "type": "string",
+                                        "maxLength": 150,
+                                        "example": "Kapitalbank"
+                                    },
+                                    "contact_name": {
+                                        "type": "string",
+                                        "maxLength": 150,
+                                        "example": "Дилноза Юсупова"
+                                    },
+                                    "position": {
+                                        "type": "string",
+                                        "maxLength": 150,
+                                        "example": "HR-директор",
+                                        "nullable": true
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "hr@kapitalbank.uz"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+998 71 200 00 00"
+                                    },
+                                    "note": {
+                                        "type": "string",
+                                        "maxLength": 2000,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Заявка принята",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "status": {
+                                                    "type": "string",
+                                                    "example": "new"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/invitations/{token}": {
+            "get": {
+                "tags": [
+                    "Bank connection"
+                ],
+                "summary": "Приглашение в команду банка по токену",
+                "description": "Страница /invite/{token} на сайте. Доступно гостю. По account_exists фронтенд решает: показать вход или форму «имя и пароль».",
+                "operationId": "invitationShow",
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "description": "Токен из ссылки в письме",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/InvitationPreview"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                }
+            }
+        },
+        "/invitations/{token}/accept": {
+            "post": {
+                "tags": [
+                    "Bank connection"
+                ],
+                "summary": "Принять приглашение",
+                "description": "С токеном входа (Authorization: Bearer) — приглашение принимается в текущий аккаунт; почта аккаунта должна совпадать с почтой приглашения, тело запроса не нужно. Без токена — создаётся аккаунт с почтой приглашения (full_name, password, password_confirmation), в ответе приходит токен входа. Если аккаунт с этой почтой уже есть, гость получает 409 с code=login_required.",
+                "operationId": "invitationAccept",
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "full_name": {
+                                        "type": "string",
+                                        "maxLength": 150,
+                                        "example": "Азиза Каримова"
+                                    },
+                                    "password": {
+                                        "description": "Не короче 8 символов, буквы и цифры",
+                                        "type": "string",
+                                        "format": "password"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password"
+                                    },
+                                    "locale": {
+                                        "type": "string",
+                                        "enum": [
+                                            "uz",
+                                            "ru",
+                                            "en"
+                                        ]
+                                    },
+                                    "device_name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Принято в существующий аккаунт (token = null)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InvitationAccepted"
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Создан аккаунт, приглашение принято",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InvitationAccepted"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "description": "Аккаунт с этой почтой уже есть — нужно войти",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorWithCode"
+                                },
+                                "example": {
+                                    "message": "Аккаунт с этой почтой уже есть. Войдите в него и примите приглашение.",
+                                    "code": "login_required"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Приглашение уже принято, отозвано или просрочено; почта аккаунта не совпадает; не заполнены имя и пароль",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {},
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/employer/companies/{company}/invitations": {
+            "get": {
+                "tags": [
+                    "Employer: team"
+                ],
+                "summary": "Ожидающие приглашения, места и домены банка (owner/admin)",
+                "operationId": "employerInvitations",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/CompanyId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamInvitationList"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Employer: team"
+                ],
+                "summary": "Пригласить сотрудника (owner/admin)",
+                "description": "Письмо со ссылкой уходит на указанную почту; ссылка действует 7 дней. Условия: банк подтверждён, почта в официальном домене банка (meta.domains), в команде есть свободное место (meta.seats). Повторное приглашение на ту же почту заменяет прежнее. Владельца назначает только администратор площадки.",
+                "operationId": "employerInvitationCreate",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/CompanyId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "role"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "recruiter@kapitalbank.uz"
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "enum": [
+                                            "admin",
+                                            "recruiter"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Приглашение отправлено; в ответе обновлённый список",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamInvitationList"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "description": "Почта не в домене банка, домен не задан, нет мест, человек уже в команде, банк не подтверждён",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/employer/companies/{company}/invitations/{invitation}": {
+            "delete": {
+                "tags": [
+                    "Employer: team"
+                ],
+                "summary": "Отозвать приглашение (owner/admin)",
+                "operationId": "employerInvitationRevoke",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/CompanyId"
+                    },
+                    {
+                        "name": "invitation",
+                        "in": "path",
+                        "description": "ID приглашения",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/NoContent"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/employer/companies/{company}/verification": {
+            "get": {
+                "tags": [
+                    "Employer: team"
+                ],
+                "summary": "Статус подтверждения банка и последняя заявка (owner/admin)",
+                "operationId": "employerVerification",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/CompanyId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CompanyVerificationState"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/employer/companies/{company}/verification/email": {
+            "post": {
+                "tags": [
+                    "Employer: team"
+                ],
+                "summary": "Отправить код на рабочую почту банка",
+                "description": "Публичные почты (gmail, mail.ru…) не принимаются. Если у банка задан официальный домен, подходит только почта на нём. Лимит — 5 писем за 10 минут.",
+                "operationId": "employerVerificationEmail",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/CompanyId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "hr@kapitalbank.uz"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Код отправлен",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CompanyVerificationRequest"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "409": {
+                        "description": "Банк уже подтверждён",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/employer/companies/{company}/verification/confirm": {
+            "post": {
+                "tags": [
+                    "Employer: team"
+                ],
+                "summary": "Ввести код из письма",
+                "description": "Код с официального домена банка подтверждает банк сразу; с другого корпоративного домена заявка уходит модератору (status = pending_review).",
+                "operationId": "employerVerificationConfirm",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/CompanyId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "code"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "description": "6 цифр",
+                                        "type": "string",
+                                        "example": "468479"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Код принят",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CompanyVerificationState"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "description": "Неверный или просроченный код, исчерпаны попытки",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/employer/companies/{company}/verification/manual": {
+            "post": {
+                "tags": [
+                    "Employer: team"
+                ],
+                "summary": "Заявка на ручную проверку модератором",
+                "operationId": "employerVerificationManual",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/CompanyId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "contact_name",
+                                    "contact_phone"
+                                ],
+                                "properties": {
+                                    "contact_name": {
+                                        "type": "string",
+                                        "maxLength": 150
+                                    },
+                                    "contact_phone": {
+                                        "type": "string",
+                                        "example": "+998 90 123 45 67"
+                                    },
+                                    "note": {
+                                        "type": "string",
+                                        "maxLength": 1000
+                                    },
+                                    "document": {
+                                        "description": "Письмо или доверенность: pdf, jpg, png до 5 МБ",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Заявка отправлена",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CompanyVerificationRequest"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
                     }
                 },
                 "security": [
@@ -4895,6 +5932,10 @@
                     "email_verified": {
                         "type": "boolean"
                     },
+                    "has_password": {
+                        "description": "false — вход только через внешний сервис; при удалении аккаунта пароль не нужен",
+                        "type": "boolean"
+                    },
                     "companies": {
                         "type": "array",
                         "items": {
@@ -5196,6 +6237,22 @@
                     },
                     "cover_letter": {
                         "type": "string",
+                        "nullable": true
+                    },
+                    "public_status": {
+                        "description": "Что показывать кандидату: внутренние этапы воронки сюда не попадают",
+                        "type": "string",
+                        "enum": [
+                            "sent",
+                            "viewed",
+                            "invited",
+                            "rejected",
+                            "withdrawn"
+                        ]
+                    },
+                    "conversation_id": {
+                        "description": "Ветка чата по этому отклику",
+                        "type": "integer",
                         "nullable": true
                     },
                     "screening_answers": {
@@ -5837,6 +6894,106 @@
                         "nullable": true
                     },
                     "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "Conversation": {
+                "description": "Переписка по отклику",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "application_id": {
+                        "type": "integer"
+                    },
+                    "offer": {
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "company": {
+                        "properties": {
+                            "slug": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "candidate": {
+                        "description": "Только для работодателя",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "full_name": {
+                                "type": "string"
+                            }
+                        },
+                        "type": "object",
+                        "nullable": true
+                    },
+                    "status": {
+                        "description": "Состояние отклика в понятных кандидату терминах",
+                        "type": "string",
+                        "enum": [
+                            "sent",
+                            "viewed",
+                            "invited",
+                            "rejected",
+                            "withdrawn"
+                        ]
+                    },
+                    "unread": {
+                        "type": "integer"
+                    },
+                    "last_message_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ChatMessage": {
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "author": {
+                        "type": "string",
+                        "enum": [
+                            "candidate",
+                            "employer",
+                            "system"
+                        ]
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "meta": {
+                        "description": "У системных — статус отклика",
+                        "type": "object"
+                    },
+                    "mine": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
                         "type": "string",
                         "format": "date-time"
                     }
@@ -6963,6 +8120,34 @@
                         "format": "date-time",
                         "nullable": true
                     },
+                    "my_application": {
+                        "description": "Есть, если вошедший кандидат уже откликался — страница показывает «вы откликнулись»",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "sent",
+                                    "viewed",
+                                    "invited",
+                                    "rejected",
+                                    "withdrawn"
+                                ]
+                            },
+                            "conversation_id": {
+                                "type": "integer",
+                                "nullable": true
+                            },
+                            "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        },
+                        "type": "object",
+                        "nullable": true
+                    },
                     "screening_questions": {
                         "description": "Вопросы отбора для формы отклика",
                         "type": "array",
@@ -7080,6 +8265,38 @@
                     "expires_at": {
                         "type": "string",
                         "format": "date-time",
+                        "nullable": true
+                    },
+                    "recruiter": {
+                        "description": "Контакт рекрутера. null — контакта нет или банк его скрыл. is_open=false — телефон и Telegram откроются после отклика",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "phone": {
+                                "type": "string",
+                                "example": "+998901234567",
+                                "nullable": true
+                            },
+                            "telegram": {
+                                "type": "string",
+                                "example": "hr_bank_uz",
+                                "nullable": true
+                            },
+                            "visibility": {
+                                "type": "string",
+                                "enum": [
+                                    "applicants",
+                                    "public",
+                                    "hidden"
+                                ]
+                            },
+                            "is_open": {
+                                "type": "boolean"
+                            }
+                        },
+                        "type": "object",
                         "nullable": true
                     },
                     "status": {
@@ -7397,6 +8614,31 @@
                         "description": "Обязателен при apply_method=email",
                         "type": "string",
                         "format": "email"
+                    },
+                    "recruiter_name": {
+                        "type": "string",
+                        "maxLength": 150,
+                        "nullable": true
+                    },
+                    "recruiter_phone": {
+                        "type": "string",
+                        "example": "+998901234567",
+                        "nullable": true
+                    },
+                    "recruiter_telegram": {
+                        "type": "string",
+                        "example": "hr_bank_uz",
+                        "nullable": true
+                    },
+                    "contact_visibility": {
+                        "description": "Кому показывать контакт рекрутера: откликнувшимся, всем или только банку",
+                        "type": "string",
+                        "default": "applicants",
+                        "enum": [
+                            "applicants",
+                            "public",
+                            "hidden"
+                        ]
                     },
                     "salaries": {
                         "type": "array",
@@ -8154,6 +9396,295 @@
                     }
                 },
                 "type": "object"
+            },
+            "ErrorWithCode": {
+                "required": [
+                    "message"
+                ],
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "Раздел доступен только сотрудникам подтверждённого банка."
+                    },
+                    "code": {
+                        "description": "Машинный код причины — по нему фронтенд выбирает экран",
+                        "type": "string",
+                        "enum": [
+                            "no_bank",
+                            "bank_not_verified",
+                            "invite_only",
+                            "login_required"
+                        ],
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "TeamSeats": {
+                "description": "Места в команде банка: участники и ожидающие приглашения",
+                "properties": {
+                    "limit": {
+                        "description": "Лимит задаёт администратор площадки",
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "used": {
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "members": {
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "pending": {
+                        "type": "integer",
+                        "example": 1
+                    }
+                },
+                "type": "object"
+            },
+            "TeamInvitation": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 12
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "hr@kapitalbank.uz"
+                    },
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "owner",
+                            "admin",
+                            "recruiter"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending"
+                        ]
+                    },
+                    "invited_by": {
+                        "type": "string",
+                        "example": "Aziza Karimova",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "TeamInvitationList": {
+                "properties": {
+                    "data": {
+                        "description": "Приглашения, которые ещё ждут ответа",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TeamInvitation"
+                        }
+                    },
+                    "meta": {
+                        "properties": {
+                            "seats": {
+                                "$ref": "#/components/schemas/TeamSeats"
+                            },
+                            "domains": {
+                                "description": "Официальные почтовые домены банка: приглашать можно только на них. Пусто — домен ещё не задан администратором площадки",
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "example": "kapitalbank.uz"
+                                }
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "InvitationPreview": {
+                "description": "Приглашение по токену из письма",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "accepted",
+                            "revoked",
+                            "expired"
+                        ]
+                    },
+                    "email": {
+                        "description": "На эту почту отправлено приглашение; принять можно только аккаунтом с ней",
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "owner",
+                            "admin",
+                            "recruiter"
+                        ]
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "company": {
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Kapitalbank"
+                            },
+                            "slug": {
+                                "type": "string",
+                                "example": "kapitalbank"
+                            },
+                            "bank_key": {
+                                "type": "string",
+                                "example": "kapital",
+                                "nullable": true
+                            },
+                            "logo_url": {
+                                "type": "string",
+                                "format": "uri",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "account_exists": {
+                        "description": "true — аккаунт с этой почтой уже есть, нужно войти; false — создать аккаунт (имя и пароль)",
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "InvitationAccepted": {
+                "properties": {
+                    "token": {
+                        "description": "Токен входа — только когда по приглашению создан новый аккаунт",
+                        "type": "string",
+                        "example": "1|pYk8bQ...",
+                        "nullable": true
+                    },
+                    "token_type": {
+                        "type": "string",
+                        "example": "Bearer"
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/User"
+                    },
+                    "company_id": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "CompanyVerificationRequest": {
+                "description": "Заявка на подтверждение банка",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "company_id": {
+                        "type": "integer"
+                    },
+                    "method": {
+                        "type": "string",
+                        "enum": [
+                            "corporate_email",
+                            "manual"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending_code",
+                            "pending_review",
+                            "approved",
+                            "rejected"
+                        ]
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "email_domain": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "contact_name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "contact_phone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "has_document": {
+                        "type": "boolean"
+                    },
+                    "note": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "review_note": {
+                        "description": "Комментарий модератора, например причина отказа",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "reviewed_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "CompanyVerificationState": {
+                "properties": {
+                    "company_id": {
+                        "type": "integer"
+                    },
+                    "is_verified": {
+                        "type": "boolean"
+                    },
+                    "verified_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "request": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/CompanyVerificationRequest"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "Последняя заявка, если была"
+                    }
+                },
+                "type": "object"
             }
         },
         "responses": {
@@ -8179,6 +9710,20 @@
                         },
                         "example": {
                             "message": "This action is unauthorized."
+                        }
+                    }
+                }
+            },
+            "BankRequired": {
+                "description": "Данные кандидатов доступны только сотрудникам подтверждённого банка: code=no_bank — пользователь не состоит в банке, code=bank_not_verified — банк ещё не подтверждён",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorWithCode"
+                        },
+                        "example": {
+                            "message": "Раздел доступен только сотрудникам подтверждённого банка.",
+                            "code": "no_bank"
                         }
                     }
                 }
@@ -8547,12 +10092,24 @@
             "description": "Публичные страницы компаний"
         },
         {
+            "name": "Chat",
+            "description": "Переписка работодателя и кандидата по отклику, уведомления браузера"
+        },
+        {
             "name": "Candidate",
             "description": "Кабинет кандидата: профиль, закладки, отклики, подписки, уведомления"
         },
         {
             "name": "Employer: companies",
             "description": "Компании работодателя и их участники"
+        },
+        {
+            "name": "Employer: team",
+            "description": "Команда банка: приглашения сотрудников и подтверждение банка"
+        },
+        {
+            "name": "Bank connection",
+            "description": "Подключение банка: заявка с сайта и приглашение по ссылке из письма"
         },
         {
             "name": "Employer: offers",

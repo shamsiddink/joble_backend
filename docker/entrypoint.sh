@@ -29,9 +29,12 @@ if php -m | grep -qi '^redis$'; then
 elif [ -d vendor/predis ]; then
     export REDIS_CLIENT=predis
 else
-    echo 'ВНИМАНИЕ: клиент Redis не найден — кэш и сессии переключены на файлы, очередь на базу.'
+    echo 'ВНИМАНИЕ: клиент Redis не найден — кэш и очередь переключены на базу, сессии на файлы.'
     echo 'Поставьте расширение phpredis или выполните composer require predis/predis.'
-    export CACHE_STORE=file
+    # Кэш именно в базе, а не в файлах: том storage общий для app, queue и scheduler,
+    # и каталоги файлового кэша, созданные от root (планировщик, docker compose exec),
+    # закрыты для php-fpm — вход в админку падал на fopen(storage/framework/cache/data/…)
+    export CACHE_STORE=database
     export SESSION_DRIVER=file
     export QUEUE_CONNECTION=database
 fi
@@ -70,5 +73,11 @@ php artisan cache:warm || true
 # Без этого php-fpm (www-data) не может писать в storage: загрузка файлов,
 # логи и файловый кэш падают с 500.
 chown -R www-data:www-data storage bootstrap/cache
+
+# Очередь и планировщик работают от того же пользователя, что и php-fpm:
+# иначе их логи и файлы в общем storage принадлежат root и сайт не может в них писать
+if [ "$1" != "php-fpm" ] && [ "$(id -u)" = "0" ] && command -v runuser >/dev/null 2>&1; then
+    exec runuser -u www-data -- "$@"
+fi
 
 exec "$@"

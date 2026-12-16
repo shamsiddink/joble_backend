@@ -35,6 +35,11 @@ class AdminView
 
         $value = $record->{$column};
 
+        // «Команда 3 / 5» у компании ведёт к списку её участников
+        if ($column === 'team_size' && $record instanceof \App\Models\Company) {
+            return new HtmlString('<a href="'.e(route('admin.resource.index', ['company-members', 'company_id' => $record->id])).'">'.e($value).'</a>');
+        }
+
         if ($value instanceof Model) {
             $value = $value->name ?? $value->full_name ?? $value->title ?? $value->slug ?? $value->code;
         }
@@ -53,11 +58,10 @@ class AdminView
             return new HtmlString('<span class="muted">—</span>');
         }
         if (in_array($column, ['status', 'visibility', 'plan', 'billing_period'], true)) {
-            $tone = in_array($value, ['published', 'active', 'paid', 'hired', 'approved'], true) ? ' pill-green'
-                : (in_array($value, ['moderation', 'pending_payment', 'new', 'pending_review'], true) ? ' pill-accent' : '');
-            $label = $record instanceof \App\Models\CompanyVerification
-                ? (\App\Models\CompanyVerification::STATUS_LABELS[$value] ?? $value)
-                : $value;
+            $tone = in_array($value, ['published', 'active', 'paid', 'hired', 'approved', 'accepted', 'connected'], true) ? ' pill-green'
+                : (in_array($value, ['moderation', 'pending_payment', 'new', 'pending_review', 'pending', 'in_progress'], true) ? ' pill-accent' : '');
+            // Русские подписи статусов — из константы STATUS_LABELS модели, если она есть
+            $label = defined($record::class.'::STATUS_LABELS') ? ($record::STATUS_LABELS[$value] ?? $value) : $value;
 
             return new HtmlString('<span class="pill'.$tone.'">'.e($label).'</span>');
         }
@@ -76,9 +80,11 @@ class AdminView
             ->limit(50)
             ->pluck($column)
             ->mapWithKeys(function ($value) use ($definition, $column) {
-                $label = $column === 'bank_id'
-                    ? optional($definition->model::query()->getModel()->bank()->getRelated()::find($value))->full_name
-                    : null;
+                $label = match ($column) {
+                    'bank_id' => optional($definition->model::query()->getModel()->bank()->getRelated()::find($value))->full_name,
+                    'company_id' => \App\Models\Company::find($value)?->name,
+                    default => null,
+                };
 
                 return [self::raw($value) => $label ?? self::raw($value)];
             })

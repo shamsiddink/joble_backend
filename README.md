@@ -167,7 +167,7 @@ docker compose up -d --build     # или make up
 
 Короткие команды в `Makefile`: `make up`, `make logs`, `make shell`, `make seed`, `make warm`, `make reset` (сносит тома с данными). В Windows `make` обычно нет — те же команды есть в `docker.ps1`: `.\docker.ps1 up`, `.\docker.ps1 up-offline`, `.\docker.ps1 logs`.
 
-Клиент Redis: в образ ставится расширение `phpredis`. Если pecl за прокси недоступен, точка входа это увидит и переведёт кэш с сессиями на файлы, а очередь на базу — стек поднимется, но без Redis. Вернуть его можно так: `composer require predis/predis` на хосте и `REDIS_CLIENT=predis` в `.env`.
+Клиент Redis: в образ ставится расширение `phpredis`. Если pecl за прокси недоступен, точка входа это увидит и переведёт кэш и очередь на базу, а сессии на файлы — стек поднимется, но без Redis. Вернуть его можно так: `composer require predis/predis` на хосте и `REDIS_CLIENT=predis` в `.env`.
 
 В образе включён OPcache с `validate_timestamps=0` и JIT, автозагрузчик собран с классовой картой, nginx сжимает JSON (ответ ленты 17 КБ → около 3 КБ) и отдаёт статику с длинным кэшем.
 
