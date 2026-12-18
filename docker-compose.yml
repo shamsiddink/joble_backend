@@ -113,6 +113,15 @@ services:
       APPLE_PRIVATE_KEY_PATH: ${APPLE_PRIVATE_KEY_PATH:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      # Почта: коды входа, приглашения, сброс пароля. По умолчанию письма пишутся в storage/logs
+      MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_SCHEME: ${MAIL_SCHEME:-}
+      MAIL_HOST: ${MAIL_HOST:-127.0.0.1}
+      MAIL_PORT: ${MAIL_PORT:-2525}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@example.com}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Joble}
       SEED_DEMO: ${SEED_DEMO:-true}
       # Сколько вакансий сгенерировать для нагрузочной проверки при первом старте.
       # Пусто или 0 — не генерировать. Повторно не запускается: маркер в storage.
@@ -145,7 +154,9 @@ services:
   queue:
     restart: unless-stopped
     build: *build
-    environment: *app-env
+    environment:
+      <<: *app-env
+      CONTAINER_ROLE: worker
     volumes:
       - storage:/var/www/html/storage
     command: ["php", "artisan", "queue:work", "--tries=3", "--max-time=3600"]
@@ -157,7 +168,9 @@ services:
   scheduler:
     restart: unless-stopped
     build: *build
-    environment: *app-env
+    environment:
+      <<: *app-env
+      CONTAINER_ROLE: worker
     volumes:
       - storage:/var/www/html/storage
     command: ["php", "artisan", "schedule:work"]

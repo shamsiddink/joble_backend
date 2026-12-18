@@ -16,4 +16,7 @@ composer.local.json
 composer.local.lock
 Dockerfile
 docker-compose.yml
+docker-compose.prod.yml
+.env.production
+.env.production.example
 *.zip

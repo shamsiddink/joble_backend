@@ -1,0 +1,122 @@
+# Проверки на каждый push в рабочие ветки и на каждый PR. Для main их же вызывает deploy.yml
+# перед сборкой образа, поэтому прямой push в main здесь не запускается — иначе тесты шли бы дважды.
+# При падении — сообщение в Telegram (секреты TG_NOTIFY_BOT_TOKEN, TG_NOTIFY_CHAT_ID).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_call:
+    inputs:
+      notify:
+        description: Писать ли в Telegram о падении (deploy.yml пишет сам)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Тесты
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4-alpine
+        env:
+          POSTGRES_DB: joble_test
+          POSTGRES_USER: joble
+          POSTGRES_PASSWORD: secret
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U joble -d joble_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+
+    # Переменные окружения главнее <env> в phpunit.xml: тесты идут на PostgreSQL, как прод
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: joble_test
+      DB_USERNAME: joble
+      DB_PASSWORD: secret
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # для pint --diff нужна история базовой ветки
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_pgsql, intl, zip, bcmath, pcntl
+          coverage: none
+          tools: composer:v2
+
+      - name: Кэш Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Зависимости
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Окружение
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      # Только изменённые в PR файлы: старый код форматировать никто не заставляет
+      - name: Стиль кода (Pint, изменённые файлы)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: vendor/bin/pint --test --diff="origin/${BASE_REF}"
+
+      - name: Документация API собирается
+        run: php artisan l5-swagger:generate
+
+      - name: Тесты
+        run: php artisan test
+
+  notify:
+    name: Telegram
+    needs: tests
+    # toJSON: для push и PR inputs пустой (null), а null == false в выражениях GitHub
+    if: failure() && toJSON(inputs.notify) != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Сообщение о падении
+        env:
+          TG_NOTIFY_BOT_TOKEN: ${{ secrets.TG_NOTIFY_BOT_TOKEN }}
+          TG_NOTIFY_CHAT_ID: ${{ secrets.TG_NOTIFY_CHAT_ID }}
+          TG_NOTIFY_THREAD_ID: ${{ secrets.TG_NOTIFY_THREAD_ID }}
+          # Пользовательский текст — только через env, не подстановкой в скрипт
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          esc() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+          subject="$(git log -1 --format=%s | cut -c1-120 | esc)"
+          sha="$(git rev-parse --short HEAD)"
+          where="ветка <code>$(printf '%s' "$BRANCH" | esc)</code>"
+          if [ -n "$PR_NUMBER" ]; then
+            where="PR #${PR_NUMBER} «$(printf '%s' "$PR_TITLE" | cut -c1-100 | esc)», ${where}"
+          fi
+          text="⚠️ <b>Joble API</b>: тесты не прошли
+          ${where}
+          <code>${sha}</code> ${subject} — $(printf '%s' "$ACTOR" | esc)
+          <a href=\"${RUN_URL}\">Открыть лог</a>"
+          bash .github/scripts/telegram.sh "$(printf '%s\n' "$text" | sed 's/^ *//')"

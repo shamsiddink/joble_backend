@@ -1,0 +1,286 @@
+# Выкладка на прод: push в main → тесты → образы в GHCR → выкладка на сервер по SSH.
+# Каждый этап отчитывается в Telegram: старт, успех или на каком этапе упало и был ли откат.
+#
+# Ручной запуск (Actions → Deploy → Run workflow):
+#   tag пустой        — собрать и выложить выбранную ветку
+#   tag=sha-1a2b3c4   — выложить готовую сборку без тестов и сборки (быстрый возврат версии)
+#   tag=rollback      — вернуть версию, которая работала до последней выкладки
+#
+# Секреты: SSH_HOST, SSH_USER, SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS (желательно), SSH_PORT (если не 22),
+#          TG_NOTIFY_BOT_TOKEN, TG_NOTIFY_CHAT_ID, TG_NOTIFY_THREAD_ID (необязательно).
+# Переменные: DEPLOY_PATH (по умолчанию /opt/joble), API_URL (ссылка в сообщении об успехе).
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Готовый тег (sha-1a2b3c4) или rollback; пусто — собрать заново"
+        required: false
+        default: ""
+
+# Выкладки идут строго по очереди и не прерывают друг друга на середине
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/joble' }}
+
+jobs:
+  start:
+    name: Старт
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      started: ${{ steps.meta.outputs.started }}
+      image: ${{ steps.meta.outputs.image }}
+      tag: ${{ steps.meta.outputs.tag }}
+      build: ${{ steps.meta.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Версия и образ
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
+          # Имена в GHCR — только маленькими буквами
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          if [ -n "$INPUT_TAG" ]; then
+            echo "tag=$INPUT_TAG" >> "$GITHUB_OUTPUT"
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Telegram — старт
+        env:
+          TG_NOTIFY_BOT_TOKEN: ${{ secrets.TG_NOTIFY_BOT_TOKEN }}
+          TG_NOTIFY_CHAT_ID: ${{ secrets.TG_NOTIFY_CHAT_ID }}
+          TG_NOTIFY_THREAD_ID: ${{ secrets.TG_NOTIFY_THREAD_ID }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          esc() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+          subject="$(git log -1 --format=%s | cut -c1-120 | esc)"
+          if [ "${{ steps.meta.outputs.build }}" = "true" ]; then
+            what="<code>${TAG}</code> ${subject}"
+          else
+            what="готовая версия <code>$(printf '%s' "$TAG" | esc)</code> (без сборки)"
+          fi
+          bash .github/scripts/telegram.sh "🚀 <b>Joble API</b>: выкладка началась
+          ${what}
+          Запустил: $(printf '%s' "$ACTOR" | esc) · <a href=\"${RUN_URL}\">ход выкладки</a>"
+
+  tests:
+    name: Тесты
+    needs: start
+    if: needs.start.outputs.build == 'true'
+    uses: ./.github/workflows/ci.yml
+    with:
+      notify: false
+
+  build:
+    name: Образы
+    needs: [start, tests]
+    if: needs.start.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Образ API (php-fpm, очередь, планировщик)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          # На GitHub интернет без корпоративного прокси — берём и обновления безопасности Debian
+          build-args: |
+            APT_SKIP_SECURITY=false
+            VENDOR_SOURCE=remote
+          tags: |
+            ${{ needs.start.outputs.image }}-api:${{ needs.start.outputs.tag }}
+            ${{ needs.start.outputs.image }}-api:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+
+      - name: Образ nginx (public и конфиг)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/nginx.Dockerfile
+          push: true
+          tags: |
+            ${{ needs.start.outputs.image }}-nginx:${{ needs.start.outputs.tag }}
+            ${{ needs.start.outputs.image }}-nginx:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=nginx
+          cache-to: type=gha,scope=nginx,mode=max
+
+  deploy:
+    name: Выкладка
+    needs: [start, build]
+    # Сборка либо прошла, либо не нужна (ручной запуск с готовым тегом)
+    if: >-
+      always() && needs.start.result == 'success' &&
+      (needs.build.result == 'success' || (needs.start.outputs.build == 'false' && needs.build.result == 'skipped'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ vars.API_URL }}
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      result: ${{ steps.run.outputs.result }}
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SSH-ключ
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          [ -n "$SSH_HOST" ] && [ -n "$SSH_USER" ] && [ -n "$SSH_PRIVATE_KEY" ] \
+            || { echo "::error::Не заданы секреты SSH_HOST / SSH_USER / SSH_PRIVATE_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$SSH_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            echo "::warning::SSH_KNOWN_HOSTS не задан — отпечаток сервера берётся ssh-keyscan без проверки"
+            ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          fi
+          cat > ~/.ssh/config <<EOF
+          Host prod
+            HostName $SSH_HOST
+            User $SSH_USER
+            Port $SSH_PORT
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            ServerAliveInterval 30
+          EOF
+
+      # Переменные намеренно раскрываются на раннере (SC2029)
+      - name: Файлы стека на сервер
+        run: |
+          # shellcheck disable=SC2029
+          {
+            ssh prod "mkdir -p '$DEPLOY_PATH/scripts' '$DEPLOY_PATH/docker'"
+            scp -q docker-compose.prod.yml prod:"$DEPLOY_PATH/"
+            scp -q scripts/deploy.sh prod:"$DEPLOY_PATH/scripts/"
+            scp -q docker/Caddyfile prod:"$DEPLOY_PATH/docker/"
+            ssh prod "chmod +x '$DEPLOY_PATH/scripts/deploy.sh'"
+          }
+
+      - name: Доступ сервера к GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        # Токен живёт только пока идёт эта выкладка; после — выход из реестра
+        run: |
+          # shellcheck disable=SC2029
+          printf '%s' "$GHCR_TOKEN" | ssh prod "docker login ghcr.io -u '$GHCR_USER' --password-stdin" >/dev/null
+
+      - name: Выкладка
+        id: run
+        env:
+          TAG: ${{ needs.start.outputs.tag }}
+        run: |
+          set +e
+          # shellcheck disable=SC2029
+          ssh prod "cd '$DEPLOY_PATH' && ./scripts/deploy.sh '$TAG'" 2>&1 | tee deploy.log
+          status=${PIPESTATUS[0]}
+          result="$(grep -Eo '^(DEPLOYED|ROLLBACK_TO|ROLLBACK_FAILED)=.*|^ROLLBACK_NONE' deploy.log | tail -n1)"
+          echo "result=${result}" >> "$GITHUB_OUTPUT"
+          exit "$status"
+
+      - name: Выход из GHCR на сервере
+        if: always()
+        run: ssh prod "docker logout ghcr.io" >/dev/null 2>&1 || true
+
+  finish:
+    name: Итог в Telegram
+    needs: [start, tests, build, deploy]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Сообщение
+        env:
+          TG_NOTIFY_BOT_TOKEN: ${{ secrets.TG_NOTIFY_BOT_TOKEN }}
+          TG_NOTIFY_CHAT_ID: ${{ secrets.TG_NOTIFY_CHAT_ID }}
+          TG_NOTIFY_THREAD_ID: ${{ secrets.TG_NOTIFY_THREAD_ID }}
+          STARTED: ${{ needs.start.outputs.started }}
+          TAG: ${{ needs.start.outputs.tag }}
+          API_URL: ${{ vars.API_URL }}
+          RESULT: ${{ needs.deploy.outputs.result }}
+          R_START: ${{ needs.start.result }}
+          R_TESTS: ${{ needs.tests.result }}
+          R_BUILD: ${{ needs.build.result }}
+          R_DEPLOY: ${{ needs.deploy.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          esc() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+          tag="$(printf '%s' "$TAG" | esc)"
+          took=""
+          if [ -n "$STARTED" ]; then
+            s=$(( $(date +%s) - STARTED )); took=" за $((s / 60)) мин $((s % 60)) с"
+          fi
+          link="<a href=\"${RUN_URL}\">лог</a>"
+
+          if [ "$R_DEPLOY" = "success" ]; then
+            version="${RESULT#DEPLOYED=}"
+            text="✅ <b>Joble API</b>: выложено${took}
+          Версия <code>$(printf '%s' "${version:-$TAG}" | esc)</code> работает${API_URL:+ · ${API_URL}}
+          ${link}"
+          elif [ "$R_START" = "cancelled" ] || [ "$R_TESTS" = "cancelled" ] || [ "$R_BUILD" = "cancelled" ] || [ "$R_DEPLOY" = "cancelled" ]; then
+            text="⏹ <b>Joble API</b>: выкладка <code>${tag}</code> отменена · ${link}"
+          else
+            if [ "$R_TESTS" = "failure" ]; then stage="тесты"
+            elif [ "$R_BUILD" = "failure" ]; then stage="сборка образов"
+            elif [ "$R_DEPLOY" = "failure" ]; then stage="выкладка на сервер"
+            else stage="подготовка"; fi
+            case "$RESULT" in
+              ROLLBACK_TO=*)     server="Сервер откатился на <code>$(printf '%s' "${RESULT#ROLLBACK_TO=}" | esc)</code> и работает." ;;
+              ROLLBACK_FAILED=*) server="‼️ Откат тоже не поднялся — сайт может не работать, нужна ручная проверка." ;;
+              ROLLBACK_NONE)     server="Предыдущей версии нет — откатывать некуда, проверьте сервер." ;;
+              *)                 server="Сервер не трогали — работает прежняя версия." ;;
+            esac
+            text="❌ <b>Joble API</b>: выкладка <code>${tag}</code> не удалась — этап «${stage}»
+          ${server}
+          ${link}"
+          fi
+          bash .github/scripts/telegram.sh "$(printf '%s\n' "$text" | sed 's/^ *//')"

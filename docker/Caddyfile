@@ -1,0 +1,7 @@
+# HTTPS для API: сертификат Let's Encrypt выпускается и продлевается сам.
+# Включается профилем: docker compose -f docker-compose.prod.yml --profile caddy up -d
+# DNS-запись API_DOMAIN должна указывать на сервер, порты 80 и 443 — открыты.
+{$API_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy nginx:80
+}

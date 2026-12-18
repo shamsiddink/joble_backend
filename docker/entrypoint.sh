@@ -43,11 +43,30 @@ if [ ! -f .env ]; then
     cp .env.example .env
 fi
 
-if ! grep -q '^APP_KEY=base64:' .env; then
+# Ключ из окружения (прод: .env на сервере) главнее файла. Генерируем только для локального стека:
+# ключ в файле внутри контейнера пропадает при пересоздании — на проде так нельзя, слетят сессии и шифрование
+if [ -z "${APP_KEY}" ] && ! grep -q '^APP_KEY=base64:' .env; then
+    if [ "${APP_ENV}" = "production" ]; then
+        # shellcheck disable=SC2016 # команда печатается как подсказка, не выполняется
+        echo 'ОШИБКА: APP_KEY не задан. Сгенерируйте: echo "base64:$(openssl rand -base64 32)" — и впишите в .env на сервере.' >&2
+        exit 1
+    fi
     php artisan key:generate --force
 fi
 
+# CONTAINER_ROLE=worker — очередь и планировщик: миграции, демо-данные и документацию
+# делает только контейнер app, иначе три контейнера запускают их одновременно
+ROLE="${CONTAINER_ROLE:-app}"
+
+if [ "$ROLE" = "app" ]; then
+
 php artisan migrate --force
+
+# Демо-администратор с паролем «password» на проде недопустим — без явного SEED_DEMO_FORCE не ставим
+if [ "${SEED_DEMO}" = "true" ] && [ "${APP_ENV}" = "production" ] && [ "${SEED_DEMO_FORCE}" != "true" ]; then
+    echo 'SEED_DEMO=true пропущен: APP_ENV=production (для намеренной заливки демо задайте SEED_DEMO_FORCE=true)'
+    SEED_DEMO=false
+fi
 
 # Демо-данные ставятся один раз: маркер лежит в storage, переживает перезапуск
 if [ "${SEED_DEMO}" = "true" ] && [ ! -f storage/app/.seeded ]; then
@@ -64,10 +83,15 @@ fi
 
 php artisan storage:link 2>/dev/null || true
 
-# Кэш конфигурации, маршрутов, событий и представлений + прогрев ответов
+fi
+
+# Кэш конфигурации, маршрутов, событий и представлений — в каждом контейнере свой
 php artisan optimize
-php artisan l5-swagger:generate || true
-php artisan cache:warm || true
+
+if [ "$ROLE" = "app" ]; then
+    php artisan l5-swagger:generate || true
+    php artisan cache:warm || true
+fi
 
 # Артизан-команды выше выполняются от root и создают файлы кэша и логов.
 # Без этого php-fpm (www-data) не может писать в storage: загрузка файлов,

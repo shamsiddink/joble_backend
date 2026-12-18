@@ -12,7 +12,10 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -23,6 +26,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // За обратным прокси (Caddy / nginx хоста) настоящий IP клиента и https приходят в X-Forwarded-*.
+        // Без этого у всех пользователей один IP — IP прокси, и лимиты на вход и отклики становятся общими.
+        // TRUSTED_PROXIES=* — доверять сети контейнеров (nginx не открыт наружу), или список адресов через запятую.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
         $middleware->api(prepend: [SetLocaleFromHeader::class]);
         // Гостя админки уводим на её собственную форму входа
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
@@ -48,4 +57,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 'retry_after' => (int) ($exception->getHeaders()['Retry-After'] ?? 60),
             ], 429, $exception->getHeaders())
             : null);
-    })->create();
+    })
+    ->booted(function (): void {
+        // /up отвечает 200 только при живой базе — по нему деплой решает, откатываться ли
+        Event::listen(DiagnosingHealth::class, fn () => DB::select('select 1'));
+    })
+    ->create();
