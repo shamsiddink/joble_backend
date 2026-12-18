@@ -80,7 +80,7 @@ class ResumePaths
     public function publicShow() {}
 
     #[OA\Get(path: '/employer/resumes', operationId: 'employerResumes', summary: 'База резюме', security: [['bearerAuth' => []]], tags: ['Employer: resumes'],
-        description: 'Опубликованные резюме с видимостью public или employers.',
+        description: 'Опубликованные резюме с видимостью public или employers. Только сотрудникам подтверждённого банка — как и резюме с контактами, отклики и переписка работодателя.',
         parameters: [
             new OA\Parameter(name: 'q', in: 'query', schema: new OA\Schema(type: 'string'), example: 'laravel'),
             new OA\Parameter(name: 'category', in: 'query', schema: new OA\Schema(type: 'string')),
@@ -96,6 +96,7 @@ class ResumePaths
                 new OA\Schema(properties: [new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: '#/components/schemas/ResumeCard'))]),
             ])),
             new OA\Response(ref: '#/components/responses/Unauthenticated', response: 401),
+            new OA\Response(ref: '#/components/responses/BankRequired', response: 403),
         ])]
     public function employerIndex() {}
 

@@ -17,12 +17,14 @@ class EmployerPaths
         ])]
     public function companies() {}
 
-    #[OA\Post(path: '/employer/companies', operationId: 'employerCompanyCreate', summary: 'Создать компанию (вы становитесь owner)', security: [['bearerAuth' => []]], tags: ['Employer: companies'],
-        description: 'Новая компания получает статус pending; бейдж «проверена» ставит админ.',
+    #[OA\Post(path: '/employer/companies', operationId: 'employerCompanyCreate', summary: 'Создать компанию — только администратор площадки', security: [['bearerAuth' => []]], tags: ['Employer: companies'],
+        description: 'Банк подключает администратор площадки приглашением владельца (см. Bank connection). Обычный пользователь получает 403 с code=invite_only — '
+            .'фронтенд показывает форму заявки POST /bank-requests. Самостоятельная регистрация включается только настройкой JOBFLOW_BANK_SELF_REGISTRATION=true.',
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/CompanyInput')),
         responses: [
             new OA\Response(response: 201, description: 'Создано', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', ref: '#/components/schemas/Company')])),
             new OA\Response(ref: '#/components/responses/Unauthenticated', response: 401),
+            new OA\Response(response: 403, description: 'Банк подключает администратор площадки', content: new OA\JsonContent(ref: '#/components/schemas/ErrorWithCode', example: ['message' => 'Банк подключает администратор площадки. Оставьте заявку на подключение — мы свяжемся с вами.', 'code' => 'invite_only'])),
             new OA\Response(ref: '#/components/responses/ValidationError', response: 422),
         ])]
     public function createCompany() {}
@@ -67,8 +69,8 @@ class EmployerPaths
         ])]
     public function members() {}
 
-    #[OA\Post(path: '/employer/companies/{company}/members', operationId: 'employerMemberAdd', summary: 'Добавить участника или сменить роль', security: [['bearerAuth' => []]], tags: ['Employer: companies'],
-        description: 'Пользователь должен быть зарегистрирован. Роль owner назначить нельзя.',
+    #[OA\Post(path: '/employer/companies/{company}/members', operationId: 'employerMemberAdd', summary: 'Сменить роль участника', security: [['bearerAuth' => []]], tags: ['Employer: companies'],
+        description: 'Только смена роли того, кто уже в команде. Нового сотрудника добавляет приглашение: POST /employer/companies/{company}/invitations. Роль owner назначить нельзя.',
         parameters: [new OA\Parameter(ref: '#/components/parameters/CompanyId')],
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(required: ['email', 'role'], properties: [
             new OA\Property(property: 'email', type: 'string', format: 'email', example: 'recruiter@example.uz'),
@@ -177,6 +179,7 @@ class EmployerPaths
     // ---------- Отклики ----------
 
     #[OA\Get(path: '/employer/offers/{offer}/applications', operationId: 'employerApplications', summary: 'Отклики на вакансию', security: [['bearerAuth' => []]], tags: ['Employer: applications'],
+        description: 'Отклики, CV и переписку видят только сотрудники подтверждённого банка; иначе 403 с code=no_bank или bank_not_verified.',
         parameters: [
             new OA\Parameter(ref: '#/components/parameters/OfferId'),
             new OA\Parameter(name: 'status', in: 'query', schema: new OA\Schema(type: 'string',

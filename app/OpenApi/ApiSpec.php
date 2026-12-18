@@ -33,6 +33,8 @@ MD
 #[OA\Tag(name: 'Chat', description: 'Переписка работодателя и кандидата по отклику, уведомления браузера')]
 #[OA\Tag(name: 'Candidate', description: 'Кабинет кандидата: профиль, закладки, отклики, подписки, уведомления')]
 #[OA\Tag(name: 'Employer: companies', description: 'Компании работодателя и их участники')]
+#[OA\Tag(name: 'Employer: team', description: 'Команда банка: приглашения сотрудников и подтверждение банка')]
+#[OA\Tag(name: 'Bank connection', description: 'Подключение банка: заявка с сайта и приглашение по ссылке из письма')]
 #[OA\Tag(name: 'Employer: offers', description: 'Вакансии работодателя: создание, правка, статусы, статистика')]
 #[OA\Tag(name: 'Employer: applications', description: 'Отклики на вакансии работодателя')]
 #[OA\Tag(name: 'Employer: orders', description: 'Заказ тарифов')]

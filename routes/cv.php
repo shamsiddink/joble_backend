@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Me\CvController;
+use App\Http\Controllers\Api\Me\CvImportController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -10,6 +11,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth:sanctum', 'throttle:120,1'])->prefix('me/cvs')->group(function () {
     Route::get('/', [CvController::class, 'index']);
     Route::post('/', [CvController::class, 'store']);
+    // Черновик CV из PDF/DOCX/TXT или текста — до маршрутов с {cv}; разбор файла тяжелее, лимит строже
+    Route::post('import', CvImportController::class)->middleware('throttle:20,1');
     Route::get('{cv}', [CvController::class, 'show']);
     Route::put('{cv}', [CvController::class, 'update']);
     Route::delete('{cv}', [CvController::class, 'destroy']);

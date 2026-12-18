@@ -1,0 +1,31 @@
+JOHN SMITH
+Senior Software Engineer
+john.smith@example.com | +998 90 111 22 33 | Tashkent, Uzbekistan
+linkedin.com/in/johnsmith
+
+Summary
+Backend engineer with 7 years in fintech.
+
+Work Experience
+03/2021 - Present
+TBC Bank, Tashkent
+Senior Software Engineer
+- Built payment microservices in Go and PHP.
+- Led a team of 4.
+
+Jan 2018 – Feb 2021
+Payme
+Backend Developer
+Developed billing API.
+
+Education
+2013 - 2017 Tashkent University of Information Technologies
+Computer Science, Bachelor
+
+Skills
+PHP, Laravel, PostgreSQL, Docker, Kubernetes
+
+Languages
+English — C1
+Russian — native
+Uzbek: B2

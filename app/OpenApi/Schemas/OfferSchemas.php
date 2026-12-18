@@ -130,6 +130,15 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'accepts_disabled', type: 'boolean'),
     ], type: 'object'),
     new OA\Property(property: 'expires_at', type: 'string', format: 'date-time', nullable: true),
+    new OA\Property(property: 'recruiter', type: 'object', nullable: true,
+        description: 'Контакт рекрутера. null — контакта нет или банк его скрыл. is_open=false — телефон и Telegram откроются после отклика',
+        properties: [
+            new OA\Property(property: 'name', type: 'string', nullable: true),
+            new OA\Property(property: 'phone', type: 'string', nullable: true, example: '+998901234567'),
+            new OA\Property(property: 'telegram', type: 'string', nullable: true, example: 'hr_bank_uz'),
+            new OA\Property(property: 'visibility', type: 'string', enum: ['applicants', 'public', 'hidden']),
+            new OA\Property(property: 'is_open', type: 'boolean'),
+        ]),
     new OA\Property(property: 'status', type: 'string', description: 'Поля ниже — только для работодателя и админа'),
     new OA\Property(property: 'rejection_reason', type: 'string', nullable: true),
     new OA\Property(property: 'views_count', type: 'integer'),
@@ -198,6 +207,11 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'apply_method', type: 'string', enum: ['internal', 'external', 'email'], default: 'internal'),
         new OA\Property(property: 'apply_url', type: 'string', format: 'uri', description: 'Обязателен при apply_method=external'),
         new OA\Property(property: 'apply_email', type: 'string', format: 'email', description: 'Обязателен при apply_method=email'),
+        new OA\Property(property: 'recruiter_name', type: 'string', nullable: true, maxLength: 150),
+        new OA\Property(property: 'recruiter_phone', type: 'string', nullable: true, example: '+998901234567'),
+        new OA\Property(property: 'recruiter_telegram', type: 'string', nullable: true, example: 'hr_bank_uz'),
+        new OA\Property(property: 'contact_visibility', type: 'string', enum: ['applicants', 'public', 'hidden'], default: 'applicants',
+            description: 'Кому показывать контакт рекрутера: откликнувшимся, всем или только банку'),
         new OA\Property(property: 'salaries', type: 'array', minItems: 1, maxItems: 4, items: new OA\Items(
             required: ['employment_type'], properties: [
                 new OA\Property(property: 'employment_type', type: 'string', example: 'permanent'),
