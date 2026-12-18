@@ -2,6 +2,9 @@
 # Исходников на сервере нет — рядом лежат только этот файл, .env, docker/Caddyfile и scripts/deploy.sh.
 #
 #   Первый запуск и обновления:  ./scripts/deploy.sh <тег>   (тег вида sha-1a2b3c4 или latest)
+#
+# Сайт (Next.js) — отдельный стек joble-web. Оба стека подключены к общей сети joble-edge:
+# Caddy отсюда проксирует SITE_DOMAIN на web:3000, а сайт ходит в API напрямую на nginx:80.
 #   Логи:                        docker compose -f docker-compose.prod.yml logs -f app queue
 #
 # Переменные для самого compose (IMAGE, IMAGE_TAG, API_DOMAIN, APP_PORT) и для контейнеров —
@@ -107,6 +110,7 @@ services:
     volumes:
       - nginx-cache:/var/cache/nginx
       - storage:/var/www/html/storage:ro
+    networks: [default, edge]
     depends_on:
       - app
     logging: *logging
@@ -123,6 +127,9 @@ services:
       - "443:443/udp"
     environment:
       API_DOMAIN: ${API_DOMAIN:?задайте API_DOMAIN в .env}
+      # Домен сайта; пока сайт не выложен — localhost, блок ни на что не влияет
+      SITE_DOMAIN: ${SITE_DOMAIN:-localhost}
+    networks: [default, edge]
     volumes:
       - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
@@ -130,6 +137,12 @@ services:
     depends_on:
       - nginx
     logging: *logging
+
+networks:
+  # Общая со стеком сайта сеть; создаётся скриптом деплоя
+  edge:
+    name: joble-edge
+    external: true
 
 volumes:
   db-data:

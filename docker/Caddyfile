@@ -1,7 +1,19 @@
-# HTTPS для API: сертификат Let's Encrypt выпускается и продлевается сам.
-# Включается профилем: docker compose -f docker-compose.prod.yml --profile caddy up -d
-# DNS-запись API_DOMAIN должна указывать на сервер, порты 80 и 443 — открыты.
+# HTTPS для API и сайта: сертификаты Let's Encrypt выпускаются и продлеваются сами.
+# Включается профилем caddy (USE_CADDY=true в .env). DNS-записи API_DOMAIN и SITE_DOMAIN
+# (и www.SITE_DOMAIN) должны указывать на сервер, порты 80 и 443 — открыты.
+
 {$API_DOMAIN} {
 	encode zstd gzip
 	reverse_proxy nginx:80
+}
+
+# Сайт из стека joble-web (контейнер web в общей сети joble-edge).
+# Пока он не выложен, Caddy отвечает 502 — на API это не влияет.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
 }

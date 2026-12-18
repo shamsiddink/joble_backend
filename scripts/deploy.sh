@@ -29,6 +29,9 @@ if [ -n "$(env_value API_DOMAIN)" ] && [ "${USE_CADDY:-$(env_value USE_CADDY)}" 
     COMPOSE+=(--profile caddy)
 fi
 
+# Общая сеть со стеком сайта (Caddy проксирует на него домен сайта): создаём, если её ещё нет
+docker network inspect joble-edge >/dev/null 2>&1 || docker network create joble-edge >/dev/null
+
 TARGET="${1:-latest}"
 CURRENT="$(cat "$STATE_DIR/current" 2>/dev/null || true)"
 PREVIOUS="$(cat "$STATE_DIR/previous" 2>/dev/null || true)"
